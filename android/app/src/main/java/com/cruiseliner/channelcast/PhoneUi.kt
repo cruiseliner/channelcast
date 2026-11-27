@@ -247,6 +247,11 @@ fun PhoneChannelCastScreen(
             }
         }
 
+        val isMarkets = selectedId == MARKETS_CHANNEL_ID
+        val marketQuotes = rememberMarketQuotes(isMarkets)
+        if (isMarkets) {
+            MarketsIndexStrip(marketQuotes, Modifier.padding(horizontal = 12.dp, vertical = 4.dp))
+        }
         PullToRefreshBox(
             isRefreshing = refreshing || (loading && (
                 if (selectedId == "weather") weather == null else headlines.isEmpty()
@@ -348,6 +353,9 @@ fun PhoneChannelCastScreen(
                     }
                 }
             }
+        }
+        if (isMarkets) {
+            MarketsTicker(marketQuotes, Modifier.padding(bottom = navBottom))
         }
     }
 }

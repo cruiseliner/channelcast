@@ -1,7 +1,10 @@
 package com.cruiseliner.channelcast
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -27,11 +30,15 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.zIndex
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -58,11 +65,12 @@ fun WeatherDashboardContent(
     contentPadding: PaddingValues,
     phoneDensity: Boolean = true,
 ) {
+    val lumen = !phoneDensity
     val card = Color(0xFF1C1C1E)
-    val onSurface = Color(0xFFF5F5F7)
-    val muted = Color(0xFF8E8E93)
-    val accent = Color(0xFF9AB0D0)
-    val alertAmber = Color(0xFFFFB74D)
+    val onSurface = if (lumen) Lumen.Text else Color(0xFFF5F5F7)
+    val muted = if (lumen) Lumen.Muted else Color(0xFF8E8E93)
+    val accent = if (lumen) Lumen.Muted else Color(0xFF9AB0D0)
+    val alertAmber = LumenTheme.Colors.Alert
 
     when {
         loading && dash == null && error == null -> {
@@ -70,7 +78,7 @@ fun WeatherDashboardContent(
                 Modifier.fillMaxSize().padding(contentPadding),
                 contentAlignment = Alignment.Center,
             ) {
-                CircularProgressIndicator(color = accent)
+                CircularProgressIndicator(color = if (lumen) Lumen.Text else accent)
             }
         }
         error != null && dash == null -> {
@@ -78,7 +86,11 @@ fun WeatherDashboardContent(
                 Modifier.fillMaxSize().padding(24.dp).padding(contentPadding),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(error, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyLarge)
+                Text(
+                    error,
+                    color = MaterialTheme.colorScheme.error,
+                    style = if (lumen) MaterialTheme.typography.bodyLarge.copy(fontFamily = Outfit, fontSize = LumenTheme.Type.HeadlineTitle) else MaterialTheme.typography.bodyLarge,
+                )
             }
         }
         dash != null -> {
@@ -89,17 +101,17 @@ fun WeatherDashboardContent(
             ) {
                 if (dash.alertLabels.isNotEmpty()) {
                     item(key = "alerts") {
-                        AlertChipRow(labels = dash.alertLabels, accent = alertAmber)
+                        AlertChipRow(labels = dash.alertLabels, accent = alertAmber, lumen = lumen)
                     }
                 }
                 item(key = "now") {
-                    NowCard(now = dash.now, card = card, onSurface = onSurface, muted = muted, accent = accent)
+                    NowCard(now = dash.now, card = card, onSurface = onSurface, muted = muted, accent = accent, lumen = lumen)
                 }
                 item(key = "hourly") {
-                    HourlyStrip(hours = dash.hourly, card = card, onSurface = onSurface, muted = muted)
+                    HourlyStrip(hours = dash.hourly, card = card, onSurface = onSurface, muted = muted, lumen = lumen)
                 }
                 item(key = "daily") {
-                    ThreeDayCard(days = dash.daily, card = card, onSurface = onSurface, muted = muted)
+                    ThreeDayCard(days = dash.daily, card = card, onSurface = onSurface, muted = muted, lumen = lumen)
                 }
                 items(dash.graphics, key = { "g-" + it.imageUrl }) { g ->
                     HazardGraphicCard(
@@ -108,6 +120,7 @@ fun WeatherDashboardContent(
                         onSurface = onSurface,
                         muted = muted,
                         onClick = { onOpenUrl(g.linkUrl, g.title, g.description) },
+                        lumen = lumen,
                     )
                 }
                 items(dash.tropical, key = { "t-" + it.articleUrl }) { t ->
@@ -118,13 +131,18 @@ fun WeatherDashboardContent(
                         muted = muted,
                         onOpenGraphic = { onOpenUrl(t.imageUrl, t.title, t.summary) },
                         onOpenArticle = { onOpenUrl(t.articleUrl, t.articleTitle, t.summary) },
+                        lumen = lumen,
                     )
                 }
                 item(key = "src") {
                     Text(
                         text = "NWS Melbourne · ZIP 32920",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = muted,
+                        style = if (lumen) MaterialTheme.typography.labelSmall.copy(
+                            fontFamily = Outfit,
+                            fontSize = LumenTheme.Type.GraphicastCaption,
+                            color = Lumen.Faint,
+                        ) else MaterialTheme.typography.labelSmall,
+                        color = if (lumen) Lumen.Faint else muted,
                         modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp),
                     )
                 }
@@ -135,30 +153,43 @@ fun WeatherDashboardContent(
                 Modifier.fillMaxSize().padding(24.dp).padding(contentPadding),
                 contentAlignment = Alignment.Center,
             ) {
-                Text("No weather yet — pull to refresh.", color = muted)
+                Text(
+                    "No weather yet — pull to refresh.",
+                    color = muted,
+                    fontFamily = if (lumen) Outfit else FontFamily.Default,
+                    fontSize = if (lumen) LumenTheme.Type.HeadlineTitle else 16.sp,
+                )
             }
         }
     }
 }
 
 @Composable
-private fun AlertChipRow(labels: List<String>, accent: Color) {
+private fun AlertChipRow(labels: List<String>, accent: Color, lumen: Boolean = false) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .horizontalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(if (lumen) 6.dp else 8.dp),
     ) {
         labels.forEach { label ->
             Text(
                 text = label,
-                color = Color(0xFF1A1208),
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.SemiBold,
+                color = if (lumen) Lumen.OnAlert else Color(0xFF1A1208),
+                style = if (lumen) {
+                    MaterialTheme.typography.labelMedium.copy(
+                        fontFamily = Outfit,
+                        fontSize = LumenTheme.Type.WeatherAlert,
+                        fontWeight = FontWeight.Medium,
+                    )
+                } else {
+                    MaterialTheme.typography.labelMedium
+                },
+                fontWeight = if (lumen) FontWeight.Medium else FontWeight.SemiBold,
                 modifier = Modifier
-                    .clip(RoundedCornerShape(20.dp))
+                    .clip(RoundedCornerShape(if (lumen) Lumen.TileRadius else 20.dp))
                     .background(accent)
-                    .padding(horizontal = 12.dp, vertical = 6.dp),
+                    .padding(horizontal = if (lumen) 8.dp else 12.dp, vertical = if (lumen) 5.dp else 6.dp),
             )
         }
     }
@@ -171,38 +202,48 @@ private fun NowCard(
     onSurface: Color,
     muted: Color,
     accent: Color,
+    lumen: Boolean = false,
 ) {
-    Card(
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = card),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
+    val shape = RoundedCornerShape(if (lumen) Lumen.PanelRadius else 18.dp)
+    val inner = @Composable {
         Row(
-            modifier = Modifier.padding(horizontal = 18.dp, vertical = 16.dp),
+            modifier = Modifier.padding(horizontal = if (lumen) 11.dp else 18.dp, vertical = if (lumen) 8.dp else 16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f)) {
                 Text(
                     text = now.location,
-                    style = MaterialTheme.typography.labelLarge,
-                    color = accent,
+                    style = if (lumen) MaterialTheme.typography.labelLarge.copy(
+                        fontFamily = Outfit,
+                        fontSize = LumenTheme.Type.WeatherAlert,
+                        fontWeight = FontWeight.Normal,
+                    ) else MaterialTheme.typography.labelLarge,
+                    color = if (lumen) Lumen.Muted else accent,
                 )
-                Spacer(Modifier.height(4.dp))
+                Spacer(Modifier.height(if (lumen) 4.dp else 4.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = "${now.temperatureF}°",
-                        style = MaterialTheme.typography.displaySmall,
-                        fontWeight = FontWeight.Bold,
+                        style = if (lumen) MaterialTheme.typography.displaySmall.copy(
+                            fontFamily = Outfit,
+                            fontSize = LumenTheme.Type.Temperature,
+                            fontWeight = FontWeight.ExtraLight,
+                            lineHeight = LumenTheme.Type.Temperature,
+                        ) else MaterialTheme.typography.displaySmall,
+                        fontWeight = if (lumen) FontWeight.ExtraLight else FontWeight.Bold,
                         color = onSurface,
-                        letterSpacing = (-1).sp,
+                        letterSpacing = if (lumen) (-1.3).sp else (-1).sp,
                     )
-                    Spacer(Modifier.width(12.dp))
+                    Spacer(Modifier.width(10.dp))
                     Column {
                         Text(
                             text = now.condition,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold,
+                            style = if (lumen) MaterialTheme.typography.titleMedium.copy(
+                                fontFamily = Outfit,
+                                fontSize = LumenTheme.Type.Condition,
+                                fontWeight = FontWeight.Normal,
+                            ) else MaterialTheme.typography.titleMedium,
+                            fontWeight = if (lumen) FontWeight.Normal else FontWeight.SemiBold,
                             color = onSurface,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
@@ -212,7 +253,10 @@ private fun NowCard(
                                 append("Wind ${now.wind}")
                                 now.humidityPct?.let { append(" · Humidity $it%") }
                             },
-                            style = MaterialTheme.typography.bodySmall,
+                            style = if (lumen) MaterialTheme.typography.bodySmall.copy(
+                                fontFamily = Outfit,
+                                fontSize = LumenTheme.Type.WeatherAlert,
+                            ) else MaterialTheme.typography.bodySmall,
                             color = muted,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -220,8 +264,18 @@ private fun NowCard(
                     }
                 }
             }
-            WeatherIcon(url = now.iconUrl, size = 64.dp, condition = now.condition)
+            WeatherIcon(url = now.iconUrl, size = if (lumen) 56.dp else 64.dp, condition = now.condition)
         }
+    }
+    if (lumen) {
+        Box(Modifier.fillMaxWidth().clip(shape).lumenCard(shape)) { inner() }
+    } else {
+        Card(
+            shape = shape,
+            colors = CardDefaults.cardColors(containerColor = card),
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+            modifier = Modifier.fillMaxWidth(),
+        ) { inner() }
     }
 }
 
@@ -231,45 +285,69 @@ private fun HourlyStrip(
     card: Color,
     onSurface: Color,
     muted: Color,
+    lumen: Boolean = false,
 ) {
-    Card(
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = card),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Column(Modifier.padding(vertical = 12.dp)) {
-            Text(
-                text = "Hourly",
-                style = MaterialTheme.typography.labelLarge,
-                color = muted,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-            )
+    val shape = RoundedCornerShape(if (lumen) Lumen.PanelRadius else 16.dp)
+    val body = @Composable {
+        Column(Modifier.padding(vertical = if (lumen) 5.dp else 12.dp)) {
+            if (lumen) {
+                LumenSectionLabel("Hourly", Modifier.padding(horizontal = 11.dp, vertical = 2.dp))
+            } else {
+                Text(
+                    text = "Hourly",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = muted,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                )
+            }
             LazyRow(
-                contentPadding = PaddingValues(horizontal = 12.dp),
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                contentPadding = PaddingValues(horizontal = if (lumen) 6.dp else 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(2.dp),
+                userScrollEnabled = true,
             ) {
                 items(hours, key = { it.label + it.temperatureF + it.condition }) { h ->
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         modifier = Modifier
-                            .width(64.dp)
+                            .width(if (lumen) 64.dp else 64.dp)
                             .padding(vertical = 4.dp),
                     ) {
-                        Text(h.label, style = MaterialTheme.typography.labelSmall, color = muted, maxLines = 1)
-                        Spacer(Modifier.height(6.dp))
-                        WeatherIcon(url = h.iconUrl, size = 32.dp, condition = h.condition)
-                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            h.label,
+                            style = if (lumen) MaterialTheme.typography.labelSmall.copy(
+                                fontFamily = Outfit,
+                                fontSize = LumenTheme.Type.HourlyTime,
+                            ) else MaterialTheme.typography.labelSmall,
+                            color = muted,
+                            maxLines = 1,
+                        )
+                        Spacer(Modifier.height(4.dp))
+                        WeatherIcon(url = h.iconUrl, size = if (lumen) 28.dp else 32.dp, condition = h.condition)
+                        Spacer(Modifier.height(4.dp))
                         Text(
                             "${h.temperatureF}°",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold,
+                            style = if (lumen) MaterialTheme.typography.titleMedium.copy(
+                                fontFamily = Outfit,
+                                fontSize = LumenTheme.Type.HourlyTemp,
+                                fontWeight = FontWeight.Normal,
+                            ) else MaterialTheme.typography.titleMedium,
+                            fontWeight = if (lumen) FontWeight.Normal else FontWeight.SemiBold,
                             color = onSurface,
                         )
                     }
                 }
             }
         }
+    }
+    if (lumen) {
+        Box(Modifier.fillMaxWidth().clip(shape).lumenCard(shape)) { body() }
+    } else {
+        Card(
+            shape = shape,
+            colors = CardDefaults.cardColors(containerColor = card),
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+            modifier = Modifier.fillMaxWidth(),
+        ) { body() }
     }
 }
 
@@ -279,48 +357,66 @@ private fun ThreeDayCard(
     card: Color,
     onSurface: Color,
     muted: Color,
+    lumen: Boolean = false,
 ) {
-    Card(
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = card),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
-            Text(
-                text = "3-day",
-                style = MaterialTheme.typography.labelLarge,
-                color = muted,
-                modifier = Modifier.padding(bottom = 8.dp),
-            )
+    val shape = RoundedCornerShape(if (lumen) Lumen.PanelRadius else 16.dp)
+    val body = @Composable {
+        Column(Modifier.padding(horizontal = if (lumen) 11.dp else 14.dp, vertical = if (lumen) 6.dp else 12.dp)) {
+            if (lumen) {
+                LumenSectionLabel("3-day", Modifier.padding(bottom = 4.dp))
+            } else {
+                Text(
+                    text = "3-day",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = muted,
+                    modifier = Modifier.padding(bottom = 8.dp),
+                )
+            }
             days.forEachIndexed { idx, day ->
-                DayRow(day = day, onSurface = onSurface, muted = muted)
+                DayRow(day = day, onSurface = onSurface, muted = muted, lumen = lumen)
                 if (idx != days.lastIndex) {
-                    Spacer(Modifier.height(10.dp))
+                    Spacer(Modifier.height(if (lumen) 2.dp else 10.dp))
                 }
             }
         }
     }
+    if (lumen) {
+        Box(Modifier.fillMaxWidth().clip(shape).lumenCard(shape)) { body() }
+    } else {
+        Card(
+            shape = shape,
+            colors = CardDefaults.cardColors(containerColor = card),
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+            modifier = Modifier.fillMaxWidth(),
+        ) { body() }
+    }
 }
 
 @Composable
-private fun DayRow(day: FfiWeatherDay, onSurface: Color, muted: Color) {
+private fun DayRow(day: FfiWeatherDay, onSurface: Color, muted: Color, lumen: Boolean = false) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().padding(vertical = if (lumen) 2.dp else 0.dp),
     ) {
         Text(
             text = day.name,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold,
+            style = if (lumen) MaterialTheme.typography.titleMedium.copy(
+                fontFamily = Outfit,
+                fontSize = LumenTheme.Type.HourlyTemp,
+                fontWeight = FontWeight.Normal,
+            ) else MaterialTheme.typography.titleMedium,
+            fontWeight = if (lumen) FontWeight.Normal else FontWeight.SemiBold,
             color = onSurface,
-            modifier = Modifier.width(56.dp),
+            modifier = Modifier.width(if (lumen) 60.dp else 56.dp),
         )
-        WeatherIcon(url = day.iconUrl, size = 28.dp, condition = day.condition)
-        Spacer(Modifier.width(10.dp))
+        WeatherIcon(url = day.iconUrl, size = if (lumen) 26.dp else 28.dp, condition = day.condition)
+        Spacer(Modifier.width(8.dp))
         Text(
             text = day.condition,
-            style = MaterialTheme.typography.bodyMedium,
+            style = if (lumen) MaterialTheme.typography.bodyMedium.copy(
+                fontFamily = Outfit,
+                fontSize = LumenTheme.Type.DayCondition,
+            ) else MaterialTheme.typography.bodyMedium,
             color = muted,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -328,14 +424,22 @@ private fun DayRow(day: FfiWeatherDay, onSurface: Color, muted: Color) {
         )
         Text(
             text = "${day.highF}°",
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold,
+            style = if (lumen) MaterialTheme.typography.titleMedium.copy(
+                fontFamily = Outfit,
+                fontSize = LumenTheme.Type.HourlyTemp,
+                fontWeight = FontWeight.Normal,
+            ) else MaterialTheme.typography.titleMedium,
+            fontWeight = if (lumen) FontWeight.Normal else FontWeight.SemiBold,
             color = onSurface,
         )
-        Spacer(Modifier.width(10.dp))
+        Spacer(Modifier.width(if (lumen) 8.dp else 10.dp))
         Text(
             text = "${day.lowF}°",
-            style = MaterialTheme.typography.titleMedium,
+            style = if (lumen) MaterialTheme.typography.titleMedium.copy(
+                fontFamily = Outfit,
+                fontSize = LumenTheme.Type.HourlyTemp,
+                fontWeight = FontWeight.Normal,
+            ) else MaterialTheme.typography.titleMedium,
             color = muted,
         )
     }
@@ -348,14 +452,9 @@ private fun HazardGraphicCard(
     onSurface: Color,
     muted: Color,
     onClick: () -> Unit,
+    lumen: Boolean = false,
 ) {
-    Card(
-        onClick = onClick,
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = card),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
+    val art = @Composable {
         Column {
             // Fit B cover-crop, but anchor LEFT so MLB titles/labels stay visible
             // (center-crop was eating the leading letters on wide graphicast PNGs).
@@ -368,18 +467,25 @@ private fun HazardGraphicCard(
                     .fillMaxWidth()
                     .aspectRatio(16f / 10f),
             )
-            Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
+            Column(Modifier.padding(horizontal = if (lumen) 11.dp else 14.dp, vertical = if (lumen) 6.dp else 12.dp)) {
                 Text(
                     text = graphic.title,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
+                    style = if (lumen) MaterialTheme.typography.titleMedium.copy(
+                        fontFamily = Outfit,
+                        fontSize = LumenTheme.Type.GraphicastTitle,
+                        fontWeight = FontWeight.Normal,
+                    ) else MaterialTheme.typography.titleMedium,
+                    fontWeight = if (lumen) FontWeight.Normal else FontWeight.SemiBold,
                     color = onSurface,
                 )
                 if (graphic.description.isNotBlank()) {
-                    Spacer(Modifier.height(4.dp))
+                    Spacer(Modifier.height(2.dp))
                     Text(
                         text = graphic.description,
-                        style = MaterialTheme.typography.bodySmall,
+                        style = if (lumen) MaterialTheme.typography.bodySmall.copy(
+                            fontFamily = Outfit,
+                            fontSize = LumenTheme.Type.GraphicastCaption,
+                        ) else MaterialTheme.typography.bodySmall,
                         color = muted,
                         maxLines = 3,
                         overflow = TextOverflow.Ellipsis,
@@ -387,6 +493,34 @@ private fun HazardGraphicCard(
                 }
             }
         }
+    }
+    if (lumen) {
+        // Tall card: 3 px white ring + glow, no 1.05× zoom so the graphic is not clipped.
+        val interaction = remember { MutableInteractionSource() }
+        val focused by interaction.collectIsFocusedAsState()
+        val shape = RoundedCornerShape(Lumen.PanelRadius)
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 8.dp, horizontal = 2.dp)
+                .zIndex(if (focused) 2f else 0f)
+                .lumenGlow(focused)
+                .clip(shape)
+                .lumenCard(shape)
+                .then(
+                    if (focused) Modifier.border(LumenTheme.Geometry.FocusRing, Lumen.Focus, shape)
+                    else Modifier,
+                )
+                .clickable(interactionSource = interaction, indication = null, onClick = onClick),
+        ) { art() }
+    } else {
+        Card(
+            onClick = onClick,
+            shape = RoundedCornerShape(16.dp),
+            colors = CardDefaults.cardColors(containerColor = card),
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+            modifier = Modifier.fillMaxWidth(),
+        ) { art() }
     }
 }
 
@@ -398,13 +532,10 @@ private fun TropicalCard(
     muted: Color,
     onOpenGraphic: () -> Unit,
     onOpenArticle: () -> Unit,
+    lumen: Boolean = false,
 ) {
-    Card(
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = card),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
+    val shape = RoundedCornerShape(if (lumen) Lumen.PanelRadius else 16.dp)
+    val body = @Composable {
         Column {
             AsyncImage(
                 model = tropical.imageUrl,
@@ -415,51 +546,107 @@ private fun TropicalCard(
                     .fillMaxWidth()
                     .aspectRatio(16f / 10f),
             )
-            Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
+            Column(Modifier.padding(horizontal = if (lumen) 11.dp else 14.dp, vertical = if (lumen) 8.dp else 12.dp)) {
                 Text(
                     text = tropical.title,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
+                    style = if (lumen) MaterialTheme.typography.titleMedium.copy(
+                        fontFamily = Outfit,
+                        fontSize = LumenTheme.Type.GraphicastTitle,
+                        fontWeight = FontWeight.Normal,
+                    ) else MaterialTheme.typography.titleMedium,
+                    fontWeight = if (lumen) FontWeight.Normal else FontWeight.Bold,
                     color = onSurface,
                 )
                 Spacer(Modifier.height(4.dp))
-                Text(tropical.summary, style = MaterialTheme.typography.bodySmall, color = muted)
-                Spacer(Modifier.height(10.dp))
                 Text(
-                    text = tropical.articleTitle,
-                    style = MaterialTheme.typography.labelLarge,
-                    color = Color(0xFF9AB0D0),
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(Color(0xFF2C2C2E))
-                        .clickable(onClick = onOpenArticle)
-                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                    tropical.summary,
+                    style = if (lumen) MaterialTheme.typography.bodySmall.copy(
+                        fontFamily = Outfit,
+                        fontSize = LumenTheme.Type.GraphicastCaption,
+                    ) else MaterialTheme.typography.bodySmall,
+                    color = muted,
                 )
-                Spacer(Modifier.height(8.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Spacer(Modifier.height(10.dp))
+                if (lumen) {
+                    LumenFocusRow(
+                        selected = false,
+                        onClick = onOpenArticle,
+                        glassWhenIdle = true,
+                        fillWidth = false,
+                    ) { focused ->
+                        Text(
+                            tropical.articleTitle,
+                            fontFamily = Outfit,
+                            fontSize = LumenTheme.Type.OpenArticle,
+                            color = if (focused) Lumen.OnFocus else Lumen.Body,
+                        )
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        LumenFocusRow(
+                            selected = false,
+                            onClick = onOpenGraphic,
+                            glassWhenIdle = true,
+                            fillWidth = false,
+                        ) { focused ->
+                            Text("Map", fontFamily = Outfit, fontSize = LumenTheme.Type.OpenArticle, color = if (focused) Lumen.OnFocus else Lumen.Body)
+                        }
+                        LumenFocusRow(
+                            selected = false,
+                            onClick = onOpenArticle,
+                            glassWhenIdle = true,
+                            fillWidth = false,
+                        ) { focused ->
+                            Text("Advisory", fontFamily = Outfit, fontSize = LumenTheme.Type.OpenArticle, color = if (focused) Lumen.OnFocus else Lumen.Body)
+                        }
+                    }
+                } else {
                     Text(
-                        "Map",
-                        color = Color(0xFF9AB0D0),
+                        text = tropical.articleTitle,
                         style = MaterialTheme.typography.labelLarge,
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(8.dp))
-                            .background(Color(0xFF2C2C2E))
-                            .clickable(onClick = onOpenGraphic)
-                            .padding(horizontal = 12.dp, vertical = 8.dp),
-                    )
-                    Text(
-                        "Advisory",
                         color = Color(0xFF9AB0D0),
-                        style = MaterialTheme.typography.labelLarge,
                         modifier = Modifier
                             .clip(RoundedCornerShape(8.dp))
                             .background(Color(0xFF2C2C2E))
                             .clickable(onClick = onOpenArticle)
                             .padding(horizontal = 12.dp, vertical = 8.dp),
                     )
+                    Spacer(Modifier.height(8.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Text(
+                            "Map",
+                            color = Color(0xFF9AB0D0),
+                            style = MaterialTheme.typography.labelLarge,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(8.dp))
+                                .background(Color(0xFF2C2C2E))
+                                .clickable(onClick = onOpenGraphic)
+                                .padding(horizontal = 12.dp, vertical = 8.dp),
+                        )
+                        Text(
+                            "Advisory",
+                            color = Color(0xFF9AB0D0),
+                            style = MaterialTheme.typography.labelLarge,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(8.dp))
+                                .background(Color(0xFF2C2C2E))
+                                .clickable(onClick = onOpenArticle)
+                                .padding(horizontal = 12.dp, vertical = 8.dp),
+                        )
+                    }
                 }
             }
         }
+    }
+    if (lumen) {
+        Box(Modifier.fillMaxWidth().clip(shape).lumenCard(shape)) { body() }
+    } else {
+        Card(
+            shape = shape,
+            colors = CardDefaults.cardColors(containerColor = card),
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+            modifier = Modifier.fillMaxWidth(),
+        ) { body() }
     }
 }
 

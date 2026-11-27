@@ -717,6 +717,8 @@ internal interface UniffiForeignFutureCompleteVoid : com.sun.jna.Callback {
 
 
 
+
+
 // For large crates we prevent `MethodTooLargeException` (see #2340)
 // N.B. the name of the extension is very misleading, since it is 
 // rather `InterfaceTooLargeException`, caused by too many methods 
@@ -733,6 +735,8 @@ internal interface UniffiForeignFutureCompleteVoid : com.sun.jna.Callback {
 internal interface IntegrityCheckingUniffiLib : Library {
     // Integrity check functions only
     fun uniffi_channelcast_ffi_checksum_func_fetch_headlines(
+): Short
+fun uniffi_channelcast_ffi_checksum_func_fetch_quotes(
 ): Short
 fun uniffi_channelcast_ffi_checksum_func_fetch_weather(
 ): Short
@@ -784,6 +788,8 @@ internal interface UniffiLib : Library {
 
     // FFI functions
     fun uniffi_channelcast_ffi_fn_func_fetch_headlines(`channelId`: RustBuffer.ByValue,`limit`: Int,uniffi_out_err: UniffiRustCallStatus, 
+): RustBuffer.ByValue
+fun uniffi_channelcast_ffi_fn_func_fetch_quotes(uniffi_out_err: UniffiRustCallStatus, 
 ): RustBuffer.ByValue
 fun uniffi_channelcast_ffi_fn_func_fetch_weather(uniffi_out_err: UniffiRustCallStatus, 
 ): RustBuffer.ByValue
@@ -918,6 +924,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if (lib.uniffi_channelcast_ffi_checksum_func_fetch_headlines() != 950.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if (lib.uniffi_channelcast_ffi_checksum_func_fetch_quotes() != 45168.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if (lib.uniffi_channelcast_ffi_checksum_func_fetch_weather() != 60314.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -1046,6 +1055,29 @@ public object FfiConverterInt: FfiConverter<Int, Int> {
 
     override fun write(value: Int, buf: ByteBuffer) {
         buf.putInt(value)
+    }
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterDouble: FfiConverter<Double, Double> {
+    override fun lift(value: Double): Double {
+        return value
+    }
+
+    override fun read(buf: ByteBuffer): Double {
+        return buf.getDouble()
+    }
+
+    override fun lower(value: Double): Double {
+        return value
+    }
+
+    override fun allocationSize(value: Double) = 8UL
+
+    override fun write(value: Double, buf: ByteBuffer) {
+        buf.putDouble(value)
     }
 }
 
@@ -1234,6 +1266,100 @@ public object FfiConverterTypeFfiHeadline: FfiConverterRustBuffer<FfiHeadline> {
             FfiConverterOptionalString.write(value.`imageUrl`, buf)
             FfiConverterOptionalString.write(value.`published`, buf)
             FfiConverterString.write(value.`channelId`, buf)
+    }
+}
+
+
+
+/**
+ * Markets tab quotes: NASDAQ/Dow strip + ticker. `errors` lists partial failures.
+ */
+data class FfiMarketQuotes (
+    var `indices`: List<FfiQuote>, 
+    var `ticker`: List<FfiQuote>, 
+    var `errors`: List<kotlin.String>, 
+    var `fetchedAt`: kotlin.String
+) {
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeFfiMarketQuotes: FfiConverterRustBuffer<FfiMarketQuotes> {
+    override fun read(buf: ByteBuffer): FfiMarketQuotes {
+        return FfiMarketQuotes(
+            FfiConverterSequenceTypeFfiQuote.read(buf),
+            FfiConverterSequenceTypeFfiQuote.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: FfiMarketQuotes) = (
+            FfiConverterSequenceTypeFfiQuote.allocationSize(value.`indices`) +
+            FfiConverterSequenceTypeFfiQuote.allocationSize(value.`ticker`) +
+            FfiConverterSequenceString.allocationSize(value.`errors`) +
+            FfiConverterString.allocationSize(value.`fetchedAt`)
+    )
+
+    override fun write(value: FfiMarketQuotes, buf: ByteBuffer) {
+            FfiConverterSequenceTypeFfiQuote.write(value.`indices`, buf)
+            FfiConverterSequenceTypeFfiQuote.write(value.`ticker`, buf)
+            FfiConverterSequenceString.write(value.`errors`, buf)
+            FfiConverterString.write(value.`fetchedAt`, buf)
+    }
+}
+
+
+
+/**
+ * One price cell (index strip or scrolling ticker).
+ */
+data class FfiQuote (
+    var `symbol`: kotlin.String, 
+    var `name`: kotlin.String, 
+    var `price`: kotlin.Double, 
+    var `changePct`: kotlin.Double?, 
+    var `kind`: kotlin.String, 
+    var `delayed`: kotlin.Boolean
+) {
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeFfiQuote: FfiConverterRustBuffer<FfiQuote> {
+    override fun read(buf: ByteBuffer): FfiQuote {
+        return FfiQuote(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterDouble.read(buf),
+            FfiConverterOptionalDouble.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: FfiQuote) = (
+            FfiConverterString.allocationSize(value.`symbol`) +
+            FfiConverterString.allocationSize(value.`name`) +
+            FfiConverterDouble.allocationSize(value.`price`) +
+            FfiConverterOptionalDouble.allocationSize(value.`changePct`) +
+            FfiConverterString.allocationSize(value.`kind`) +
+            FfiConverterBoolean.allocationSize(value.`delayed`)
+    )
+
+    override fun write(value: FfiQuote, buf: ByteBuffer) {
+            FfiConverterString.write(value.`symbol`, buf)
+            FfiConverterString.write(value.`name`, buf)
+            FfiConverterDouble.write(value.`price`, buf)
+            FfiConverterOptionalDouble.write(value.`changePct`, buf)
+            FfiConverterString.write(value.`kind`, buf)
+            FfiConverterBoolean.write(value.`delayed`, buf)
     }
 }
 
@@ -1634,6 +1760,38 @@ public object FfiConverterOptionalInt: FfiConverterRustBuffer<kotlin.Int?> {
 /**
  * @suppress
  */
+public object FfiConverterOptionalDouble: FfiConverterRustBuffer<kotlin.Double?> {
+    override fun read(buf: ByteBuffer): kotlin.Double? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterDouble.read(buf)
+    }
+
+    override fun allocationSize(value: kotlin.Double?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterDouble.allocationSize(value)
+        }
+    }
+
+    override fun write(value: kotlin.Double?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterDouble.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterOptionalString: FfiConverterRustBuffer<kotlin.String?> {
     override fun read(buf: ByteBuffer): kotlin.String? {
         if (buf.get().toInt() == 0) {
@@ -1740,6 +1898,34 @@ public object FfiConverterSequenceTypeFfiHeadline: FfiConverterRustBuffer<List<F
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeFfiHeadline.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeFfiQuote: FfiConverterRustBuffer<List<FfiQuote>> {
+    override fun read(buf: ByteBuffer): List<FfiQuote> {
+        val len = buf.getInt()
+        return List<FfiQuote>(len) {
+            FfiConverterTypeFfiQuote.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<FfiQuote>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeFfiQuote.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<FfiQuote>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeFfiQuote.write(it, buf)
         }
     }
 }
@@ -1866,6 +2052,19 @@ public object FfiConverterSequenceTypeFfiWeatherTropical: FfiConverterRustBuffer
     uniffiRustCallWithError(ChannelCastFfiException) { _status ->
     UniffiLib.INSTANCE.uniffi_channelcast_ffi_fn_func_fetch_headlines(
         FfiConverterString.lower(`channelId`),FfiConverterUInt.lower(`limit`),_status)
+}
+    )
+    }
+    
+
+        /**
+         * Delayed index/stock quotes (Yahoo) + crypto (CoinGecko). Blocking — call on IO.
+         */
+    @Throws(ChannelCastFfiException::class) fun `fetchQuotes`(): FfiMarketQuotes {
+            return FfiConverterTypeFfiMarketQuotes.lift(
+    uniffiRustCallWithError(ChannelCastFfiException) { _status ->
+    UniffiLib.INSTANCE.uniffi_channelcast_ffi_fn_func_fetch_quotes(
+        _status)
 }
     )
     }

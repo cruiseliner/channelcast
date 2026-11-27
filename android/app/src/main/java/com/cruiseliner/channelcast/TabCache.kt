@@ -8,7 +8,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import uniffi.channelcast_ffi.FfiHeadline
+import uniffi.channelcast_ffi.FfiMarketQuotes
 import uniffi.channelcast_ffi.FfiWeatherDashboard
+import uniffi.channelcast_ffi.fetchQuotes
 import uniffi.channelcast_ffi.fetchHeadlines
 import uniffi.channelcast_ffi.fetchWeather
 
@@ -20,6 +22,9 @@ import uniffi.channelcast_ffi.fetchWeather
  * (Compose `remember` alone dies with the Composition).
  */
 internal const val TAB_CACHE_TTL_MS: Long = 10L * 60L * 1000L // 10 minutes
+
+/** Markets quotes refresh cadence while the tab is open. */
+internal const val QUOTES_TTL_MS: Long = 90L * 1000L
 
 internal data class TimedCache<T>(
     val value: T,
@@ -58,6 +63,10 @@ internal object TabCacheStore {
     fun invalidateWeather() {
         weather = null
     }
+
+    @Volatile private var quotes: TimedCache<FfiMarketQuotes>? = null
+    fun quotes(): TimedCache<FfiMarketQuotes>? = quotes
+    fun putQuotes(q: FfiMarketQuotes) { quotes = TimedCache(q) }
 }
 
 /**
@@ -142,6 +151,30 @@ internal object TabLoadCoordinator {
             }
             if (weatherLoad === deferred) weatherLoad = null
         }
+        return deferred
+    }
+
+    @Volatile private var quotesLoad: Deferred<Result<FfiMarketQuotes>>? = null
+
+    @Synchronized
+    fun loadQuotes(): Deferred<Result<FfiMarketQuotes>> {
+        quotesLoad?.takeIf { it.isActive }?.let { return it }
+        TabCacheStore.quotes()?.takeIf { it.isFresh(ttlMs = QUOTES_TTL_MS - 5_000L) }?.let { hit ->
+            return scope.async { Result.success(hit.value) }
+        }
+        val deferred = scope.async {
+            try {
+                val q = fetchQuotes()
+                if (q.errors.isNotEmpty()) Log.w("ChannelCast", "quotes partial: ${q.errors}")
+                TabCacheStore.putQuotes(q)
+                Result.success(q)
+            } catch (e: Throwable) {
+                if (e is CancellationException) throw e
+                Log.w("ChannelCast", "quotes failed", e)
+                Result.failure(e)
+            }
+        }
+        quotesLoad = deferred
         return deferred
     }
 }

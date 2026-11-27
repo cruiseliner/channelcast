@@ -776,7 +776,7 @@ dependencies = [
 
 [[package]]
 name = "channelcast-cli"
-version = "0.1.19"
+version = "0.1.24"
 dependencies = [
  "anyhow",
  "channelcast-core",
@@ -786,7 +786,7 @@ dependencies = [
 
 [[package]]
 name = "channelcast-core"
-version = "0.1.19"
+version = "0.1.24"
 dependencies = [
  "chrono",
  "feed-rs",
@@ -801,7 +801,7 @@ dependencies = [
 
 [[package]]
 name = "channelcast-desktop"
-version = "0.1.19"
+version = "0.1.24"
 dependencies = [
  "anyhow",
  "channelcast-core",
@@ -814,9 +814,10 @@ dependencies = [
 
 [[package]]
 name = "channelcast-ffi"
-version = "0.1.19"
+version = "0.1.24"
 dependencies = [
  "channelcast-core",
+ "chrono",
  "thiserror 2.0.21",
  "uniffi",
 ]

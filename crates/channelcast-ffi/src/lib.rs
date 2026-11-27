@@ -4,7 +4,7 @@
 
 uniffi::setup_scaffolding!();
 
-use channelcast_core::{fetch_weather_dashboard, headlines_for_channel, ChannelConfig};
+use channelcast_core::{fetch_market_quotes, fetch_weather_dashboard, headlines_for_channel, ChannelConfig};
 
 /// Channel metadata for the Android channel strip.
 #[derive(Debug, Clone, uniffi::Record)]
@@ -221,6 +221,42 @@ pub fn fetch_weather() -> Result<FfiWeatherDashboard, ChannelCastFfiError> {
     })
 }
 
+/// One price cell (index strip or scrolling ticker).
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct FfiQuote {
+    pub symbol: String,
+    pub name: String,
+    pub price: f64,
+    pub change_pct: Option<f64>,
+    pub kind: String,
+    pub delayed: bool,
+}
+
+/// Markets tab quotes: NASDAQ/Dow strip + ticker. `errors` lists partial failures.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct FfiMarketQuotes {
+    pub indices: Vec<FfiQuote>,
+    pub ticker: Vec<FfiQuote>,
+    pub errors: Vec<String>,
+    pub fetched_at: String,
+}
+
+fn ffi_quote(q: channelcast_core::Quote) -> FfiQuote {
+    FfiQuote { symbol: q.symbol, name: q.name, price: q.price, change_pct: q.change_pct, kind: q.kind, delayed: q.delayed }
+}
+
+/// Delayed index/stock quotes (Yahoo) + crypto (CoinGecko). Blocking — call on IO.
+#[uniffi::export]
+pub fn fetch_quotes() -> Result<FfiMarketQuotes, ChannelCastFfiError> {
+    let m = fetch_market_quotes()?;
+    Ok(FfiMarketQuotes {
+        indices: m.indices.into_iter().map(ffi_quote).collect(),
+        ticker: m.ticker.into_iter().map(ffi_quote).collect(),
+        errors: m.errors,
+        fetched_at: chrono::Utc::now().to_rfc3339(),
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -278,5 +314,17 @@ mod tests {
             w.daily.len(),
             w.graphics.len()
         );
+    }
+}
+
+#[cfg(test)]
+mod quote_tests {
+    #[test]
+    #[ignore]
+    fn quotes_smoke() {
+        let q = super::fetch_quotes().expect("quotes");
+        println!("{q:#?}");
+        assert_eq!(q.indices.len(), 2);
+        assert_eq!(q.ticker.len(), 10);
     }
 }

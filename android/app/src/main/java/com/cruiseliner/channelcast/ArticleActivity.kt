@@ -38,6 +38,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import android.content.res.Configuration
 import androidx.compose.ui.viewinterop.AndroidView
 import java.io.BufferedReader
 import java.io.InputStreamReader
@@ -100,35 +109,92 @@ class ArticleActivity : ComponentActivity() {
             },
         )
 
+        val television = resources.configuration.uiMode and Configuration.UI_MODE_TYPE_MASK ==
+            Configuration.UI_MODE_TYPE_TELEVISION
         setContent {
-            MaterialTheme(colorScheme = darkColorScheme()) {
-                Surface(modifier = Modifier.fillMaxSize()) {
+            MaterialTheme(
+                colorScheme = darkColorScheme(
+                    surface = if (television) LumenTheme.Colors.Background else Color(0xFF0E1014),
+                    onSurface = Color.White,
+                ),
+            ) {
+                Surface(
+                    modifier = Modifier.fillMaxSize(),
+                    color = if (television) LumenTheme.Colors.Background else Color(0xFF0E1014),
+                ) {
                     val pageTitle by titleState
                     var progress by remember { mutableFloatStateOf(0f) }
+                    val backFocus = remember { FocusRequester() }
+                    if (television) {
+                        LaunchedEffect(Unit) {
+                            runCatching { backFocus.requestFocus() }
+                        }
+                    }
 
-                    Column(Modifier.fillMaxSize().background(Color(0xFF0E1014))) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .background(Color(0xFF1A1F2A))
-                                .padding(horizontal = 16.dp, vertical = 12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text(
-                                text = "← Back",
-                                style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.primary,
+                    Column(
+                        Modifier
+                            .fillMaxSize()
+                            .background(if (television) LumenTheme.Colors.Background else Color(0xFF0E1014)),
+                    ) {
+                        if (television) {
+                            Row(
                                 modifier = Modifier
-                                    .clickable { finish() }
-                                    .padding(end = 16.dp),
-                            )
-                            Text(
-                                text = pageTitle,
-                                style = MaterialTheme.typography.titleMedium,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.weight(1f),
-                            )
+                                    .fillMaxWidth()
+                                    .lumenTopBar()
+                                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                LumenFocusRow(
+                                    selected = false,
+                                    onClick = { finish() },
+                                    modifier = Modifier.focusRequester(backFocus),
+                                    fillWidth = false,
+                                    glassWhenIdle = true,
+                                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
+                                ) { focused ->
+                                    Text(
+                                        text = "Back",
+                                        fontFamily = Outfit,
+                                        fontSize = LumenTheme.Type.ReaderBar,
+                                        fontWeight = FontWeight.Normal,
+                                        color = if (focused) Lumen.OnFocus else Lumen.Text,
+                                    )
+                                }
+                                Text(
+                                    text = pageTitle,
+                                    fontFamily = Outfit,
+                                    fontSize = LumenTheme.Type.ReaderBar,
+                                    fontWeight = FontWeight.Normal,
+                                    color = Lumen.Text,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f).padding(start = 14.dp),
+                                )
+                            }
+                        } else {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .background(Color(0xFF1A1F2A))
+                                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    text = "← Back",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier
+                                        .clickable { finish() }
+                                        .padding(end = 16.dp),
+                                )
+                                Text(
+                                    text = pageTitle,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f),
+                                )
+                            }
                         }
                         if (progress in 0.01f..0.99f) {
                             LinearProgressIndicator(

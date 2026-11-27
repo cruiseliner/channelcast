@@ -23,6 +23,7 @@ bindgen = ["uniffi/cli"]
 
 [dependencies]
 channelcast-core.workspace = true
+chrono.workspace = true
 thiserror.workspace = true
 uniffi = "0.29"
 

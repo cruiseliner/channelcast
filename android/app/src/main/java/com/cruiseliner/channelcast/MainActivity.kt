@@ -1,5 +1,10 @@
 package com.cruiseliner.channelcast
 
+import kotlinx.coroutines.delay
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.FocusRequester
 import android.content.Intent
 import android.text.Html
 import android.os.Build
@@ -53,6 +58,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import java.util.Locale
+import androidx.compose.ui.zIndex
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.Spacer
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import uniffi.channelcast_ffi.FfiChannel
@@ -84,7 +97,7 @@ class MainActivity : ComponentActivity() {
                     onSurfaceVariant = Color(0xFF9AA3B5),
                 ),
             ) {
-                Surface(modifier = Modifier.fillMaxSize()) {
+                Surface(modifier = Modifier.fillMaxSize(), color = LumenTheme.Colors.Background) {
                     if (television) {
                         ChannelCastScreen(
                             initialChannelId = initial,
@@ -276,6 +289,17 @@ fun ChannelCastScreen(
     var refreshTick by remember { mutableStateOf(0) }
     // Process-scoped keep-alive (survives orientation / Activity recreate).
     var lastHandledRefreshTick by remember { mutableStateOf(0) }
+    // Startup: D-pad focus lands on the Top Stories topic row, not mid-stories.
+    val topFocus = remember { FocusRequester() }
+    var startupFocusDone by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(channels) {
+        if (startupFocusDone || channels.none { it.id == "top" }) return@LaunchedEffect
+        withFrameNanos { }
+        repeat(10) {
+            if (runCatching { topFocus.requestFocus() }.isSuccess) { startupFocusDone = true; return@LaunchedEffect }
+            delay(50)
+        }
+    }
 
     LaunchedEffect(Unit) {
         try {
@@ -389,231 +413,263 @@ fun ChannelCastScreen(
         }
     }
 
-    Row(modifier = Modifier.fillMaxSize()) {
-        Column(
-            modifier = Modifier
-                .widthIn(min = 200.dp, max = 320.dp)
-                .fillMaxHeight()
-                .background(Color(0xFF12141A))
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Text("ChannelCast", style = MaterialTheme.typography.headlineSmall)
-            Text(
-                text = status,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-            HorizontalDivider()
-            if (channelsError != null) {
-                Text(
-                    text = channelsError!!,
-                    color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodySmall,
-                )
-            }
-            LazyColumn(
-                contentPadding = PaddingValues(vertical = 4.dp),
-                verticalArrangement = Arrangement.spacedBy(2.dp),
-                modifier = Modifier.weight(1f),
-            ) {
-                items(channels, key = { it.id }) { ch ->
-                    val selected = ch.id == selectedId
-                    FocusSelectRow(
-                        selected = selected,
-                        onClick = { selectedId = ch.id },
-                    ) {
-                        Text(
-                            text = ch.name,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-                            color = if (selected) Color(0xFFF2F5FA) else Color(0xFFC5CDD8),
-                        )
-                    }
-                }
-            }
-            Text(
-                text = "Refresh",
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary,
+    Box(modifier = Modifier.fillMaxSize().lumenAmbient()) {
+        Row(modifier = Modifier.fillMaxSize()) {
+            Column(
                 modifier = Modifier
-                    .clickable {
-                        if (selectedId != null) refreshTick += 1
-                    }
-                    .padding(8.dp),
-            )
-        }
-
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxHeight()
-                .padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Text(
-                text = selectedId?.let { id ->
-                    channels.firstOrNull { it.id == id }?.name ?: id
-                } ?: "Headlines",
-                style = MaterialTheme.typography.headlineSmall,
-            )
-            if (selectedId == "weather") {
-                Box(Modifier.weight(1f).fillMaxWidth()) {
-                    WeatherDashboardContent(
-                        dash = weather,
-                        loading = loading,
-                        error = weatherError,
-                        onOpenUrl = onOpenUrl,
-                        contentPadding = PaddingValues(bottom = 24.dp),
-                        phoneDensity = false,
+                    .width(Lumen.ChannelPanelWidth)
+                    .fillMaxHeight()
+                    .lumenChannelPanel()
+                    .padding(start = 12.dp, end = 10.dp, top = 14.dp, bottom = 10.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Text(
+                    "ChannelCast",
+                    color = Lumen.Text,
+                    fontFamily = Outfit,
+                    fontSize = LumenTheme.Type.AppName,
+                    fontWeight = FontWeight.Light,
+                    lineHeight = LumenTheme.Type.AppName,
+                )
+                Text(
+                    text = status,
+                    color = Lumen.Muted,
+                    fontFamily = Outfit,
+                    fontSize = LumenTheme.Type.Status,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                LumenSectionLabel("Channels", Modifier.padding(top = 4.dp, bottom = 2.dp))
+                if (channelsError != null) {
+                    Text(
+                        text = channelsError!!,
+                        color = MaterialTheme.colorScheme.error,
+                        fontFamily = Outfit,
+                        fontSize = LumenTheme.Type.HeadlineMeta,
                     )
                 }
-            } else if (loading) {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator()
-                }
-            } else if (headlinesError != null) {
-                Text(
-                    text = headlinesError!!,
-                    color = MaterialTheme.colorScheme.error,
-                )
-            } else if (headlines.isEmpty()) {
-                Text(
-                    text = "No headlines yet — pick a channel or wait for fetch.",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            } else {
                 LazyColumn(
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                    contentPadding = PaddingValues(bottom = 24.dp),
-                    modifier = Modifier.weight(1f, fill = false),
+                    contentPadding = PaddingValues(vertical = 8.dp, horizontal = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                    modifier = Modifier.weight(1f),
                 ) {
-                    items(headlines, key = { it.url + it.title }) { h ->
-                        val selected = selectedHeadline?.url == h.url && selectedHeadline?.title == h.title
-                        FocusSelectRow(
+                    items(channels, key = { it.id }) { ch ->
+                        val selected = ch.id == selectedId
+                        LumenFocusRow(
+                            modifier = if (ch.id == "top") Modifier.focusRequester(topFocus) else Modifier,
                             selected = selected,
-                            onClick = {
-                                if (selected) {
-                                    onOpenUrl(h.url, h.title, h.summary)
-                                } else {
-                                    selectedHeadline = h
-                                }
-                            },
-                            selectedFill = Color(0xFF1E2633),
-                        ) {
+                            onClick = { selectedId = ch.id },
+                            contentPadding = PaddingValues(horizontal = 9.dp, vertical = 6.dp),
+                            transformOrigin = TransformOrigin(0f, 0.5f),
+                        ) { focused ->
                             Text(
-                                h.title,
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                                text = ch.name,
+                                fontFamily = Outfit,
+                                fontSize = LumenTheme.Type.Channel,
+                                fontWeight = FontWeight.Normal,
+                                color = when {
+                                    focused -> Lumen.OnFocus
+                                    selected -> Lumen.Text
+                                    else -> Lumen.Dimmer
+                                },
                             )
-                            val meta = buildString {
-                                append(h.source)
-                                h.published?.let { append(" · "); append(it.take(16).replace('T', ' ')) }
-                            }
-                            Text(
-                                text = meta,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                            plainTextSummary(h.summary)?.let { summary ->
+                        }
+                    }
+                }
+                LumenFocusRow(
+                    selected = false,
+                    onClick = { if (selectedId != null) refreshTick += 1 },
+                    glassWhenIdle = true,
+                    contentPadding = PaddingValues(horizontal = 9.dp, vertical = 7.dp),
+                    transformOrigin = TransformOrigin(0f, 0.5f),
+                    modifier = Modifier.padding(horizontal = 8.dp),
+                ) { focused ->
+                    Text(
+                        text = "Refresh",
+                        fontFamily = Outfit,
+                        fontSize = LumenTheme.Type.Channel,
+                        color = if (focused) Lumen.OnFocus else Lumen.Dim,
+                    )
+                }
+            }
+
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(start = 6.dp, end = 6.dp, top = 2.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.Top,
+                ) {
+                    Text(
+                        text = selectedId?.let { id ->
+                            channels.firstOrNull { it.id == id }?.name ?: id
+                        } ?: "Headlines",
+                        color = Lumen.Text,
+                        fontFamily = Outfit,
+                        fontSize = LumenTheme.Type.ScreenTitle,
+                        fontWeight = FontWeight.Light,
+                        lineHeight = LumenTheme.Type.ScreenTitle,
+                        modifier = Modifier.weight(1f, fill = false).padding(end = 12.dp),
+                    )
+                    LumenClock()
+                }
+                val isMarkets = selectedId == MARKETS_CHANNEL_ID
+                val marketQuotes = rememberMarketQuotes(isMarkets)
+                if (isMarkets) MarketsIndexStrip(marketQuotes, big = true)
+                if (selectedId == "weather") {
+                    Box(Modifier.weight(1f).fillMaxWidth()) {
+                        WeatherDashboardContent(
+                            dash = weather,
+                            loading = loading,
+                            error = weatherError,
+                            onOpenUrl = onOpenUrl,
+                            contentPadding = PaddingValues(bottom = 16.dp, start = 6.dp, end = 6.dp),
+                            phoneDensity = false,
+                        )
+                    }
+                } else if (loading) {
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator(color = Lumen.Text)
+                    }
+                } else if (headlinesError != null) {
+                    Text(
+                        text = headlinesError!!,
+                        color = MaterialTheme.colorScheme.error,
+                        fontFamily = Outfit,
+                        fontSize = LumenTheme.Type.HeadlineTitle,
+                    )
+                } else if (headlines.isEmpty()) {
+                    Text(
+                        text = "No headlines yet — pick a channel or wait for fetch.",
+                        color = Lumen.Muted,
+                        fontFamily = Outfit,
+                        fontSize = LumenTheme.Type.HeadlineTitle,
+                    )
+                } else {
+                    LazyColumn(
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                        contentPadding = PaddingValues(start = 8.dp, end = 8.dp, top = 10.dp, bottom = 16.dp),
+                        modifier = Modifier.weight(1f, fill = isMarkets),
+                    ) {
+                        items(headlines, key = { it.url + it.title }) { h ->
+                            val selected = selectedHeadline?.url == h.url && selectedHeadline?.title == h.title
+                            LumenFocusRow(
+                                selected = selected,
+                                onClick = {
+                                    if (selected) {
+                                        onOpenUrl(h.url, h.title, h.summary)
+                                    } else {
+                                        selectedHeadline = h
+                                    }
+                                },
+                                glassWhenIdle = true,
+                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 7.dp),
+                                transformOrigin = TransformOrigin(0.5f, 0.5f),
+                            ) { focused ->
                                 Text(
-                                    text = summary.take(280),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 3,
-                                    overflow = TextOverflow.Ellipsis,
-                                    modifier = Modifier.padding(top = 4.dp),
+                                    h.title,
+                                    fontFamily = Outfit,
+                                    fontSize = LumenTheme.Type.HeadlineTitle,
+                                    fontWeight = FontWeight.Normal,
+                                    color = if (focused) Lumen.OnFocus else Lumen.Text,
                                 )
+                                val meta = buildString {
+                                    append(h.source)
+                                    h.published?.let { append(" · "); append(it.take(16).replace('T', ' ')) }
+                                }
+                                Text(
+                                    text = meta,
+                                    fontFamily = Outfit,
+                                    fontSize = LumenTheme.Type.HeadlineMeta,
+                                    color = if (focused) Lumen.OnFocusMuted else Lumen.Muted,
+                                )
+                                plainTextSummary(h.summary)?.let { summary ->
+                                    Text(
+                                        text = summary.take(280),
+                                        fontFamily = Outfit,
+                                        fontSize = LumenTheme.Type.HeadlineSummary,
+                                        color = if (focused) Lumen.OnFocusMuted else Lumen.Muted,
+                                        maxLines = 2,
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.padding(top = 3.dp),
+                                        lineHeight = 17.sp,
+                                    )
+                                }
                             }
                         }
                     }
                 }
+                if (isMarkets) MarketsTicker(marketQuotes, big = true)
             }
-        }
 
-        val detail = selectedHeadline
-        if (detail != null && selectedId != "weather") {
-            Column(
-                modifier = Modifier
-                    .widthIn(min = 280.dp, max = 420.dp)
-                    .fillMaxHeight()
-                    .background(Color(0xFF161A22))
-                    .padding(20.dp)
-                    .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Text("STORY", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-                Text(detail.title, style = MaterialTheme.typography.titleLarge)
-                Text(
-                    text = buildString {
-                        append(detail.source)
-                        detail.published?.let { append(" · "); append(it.take(16).replace('T', ' ')) }
-                    },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                HorizontalDivider()
-                Text(
-                    text = plainTextSummary(detail.summary)
-                        ?: "No summary in feed — open the article for full text.",
-                    style = MaterialTheme.typography.bodyLarge,
-                )
-                Text(
-                    text = "Open article",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.primary,
+            val detail = selectedHeadline
+            if (detail != null && selectedId != "weather") {
+                Column(
                     modifier = Modifier
-                        .clickable { onOpenUrl(detail.url, detail.title, detail.summary) }
-                        .padding(vertical = 12.dp),
-                )
+                        .width(Lumen.StoryWidth)
+                        .fillMaxHeight()
+                        .padding(top = 6.dp, end = 6.dp, bottom = 6.dp)
+                        .clip(RoundedCornerShape(Lumen.PanelRadius))
+                        .lumenPanel(RoundedCornerShape(Lumen.PanelRadius))
+                        .padding(horizontal = 18.dp, vertical = 18.dp)
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    LumenSectionLabel("Story")
+                    Text(
+                        detail.title,
+                        color = Lumen.Text,
+                        fontFamily = Outfit,
+                        fontSize = LumenTheme.Type.StoryTitle,
+                        fontWeight = FontWeight.Light,
+                        lineHeight = 31.sp,
+                    )
+                    Text(
+                        text = buildString {
+                            append(detail.source)
+                            detail.published?.let { append(" · "); append(it.take(16).replace('T', ' ')) }
+                        },
+                        color = Lumen.Muted,
+                        fontFamily = Outfit,
+                        fontSize = LumenTheme.Type.StoryMeta,
+                    )
+                    Box(
+                        Modifier
+                            .fillMaxWidth()
+                            .height(1.dp)
+                            .background(Lumen.GlassEdge),
+                    )
+                    Text(
+                        text = plainTextSummary(detail.summary)
+                            ?: "No summary in feed — open the article for full text.",
+                        color = Lumen.Body,
+                        fontFamily = Outfit,
+                        fontSize = LumenTheme.Type.StoryBody,
+                        lineHeight = 23.sp,
+                    )
+                    LumenFocusRow(
+                        selected = false,
+                        onClick = { onOpenUrl(detail.url, detail.title, detail.summary) },
+                        glassWhenIdle = true,
+                        fillWidth = false,
+                        contentPadding = PaddingValues(horizontal = 11.dp, vertical = 7.dp),
+                        transformOrigin = TransformOrigin(0f, 0.5f),
+                    ) { focused ->
+                        Text(
+                            text = "Open article",
+                            fontFamily = Outfit,
+                            fontSize = LumenTheme.Type.OpenArticle,
+                            color = if (focused) Lumen.OnFocus else Lumen.Body,
+                        )
+                    }
+                }
             }
         }
     }
 }
 
-
-/** One clear TV/remote treatment: fill = active selection, amber border = D-pad focus. No Material underline. */
-@Composable
-private fun FocusSelectRow(
-    selected: Boolean,
-    onClick: () -> Unit,
-    selectedFill: Color = Color(0xFF2A3344),
-    content: @Composable () -> Unit,
-) {
-    val interaction = remember { MutableInteractionSource() }
-    val focused by interaction.collectIsFocusedAsState()
-    val shape = RoundedCornerShape(8.dp)
-    val focusAccent = Color(0xFFFFC857)
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(shape)
-            .background(if (selected) selectedFill else Color.Transparent, shape)
-            .then(if (focused) Modifier.border(2.dp, focusAccent, shape) else Modifier)
-            .clickable(
-                interactionSource = interaction,
-                indication = null,
-                onClick = onClick,
-            )
-            .padding(vertical = 10.dp, horizontal = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(
-            modifier = Modifier
-                .padding(end = 10.dp)
-                .width(4.dp)
-                .height(36.dp)
-                .background(
-                    color = when {
-                        focused -> focusAccent
-                        selected -> Color(0xFF6B7C93)
-                        else -> Color.Transparent
-                    },
-                    shape = RoundedCornerShape(2.dp),
-                ),
-        )
-        Column(modifier = Modifier.weight(1f)) { content() }
-    }
-}

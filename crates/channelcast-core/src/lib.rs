@@ -14,6 +14,7 @@ pub mod rank;
 pub mod sanitize;
 pub mod excerpt;
 pub mod image;
+pub mod quotes;
 
 pub use cache::Cache;
 pub use config::{filter_by_keywords, Channel, ChannelConfig};
@@ -36,13 +37,15 @@ pub use weather::{fetch_weather_dashboard, WeatherDashboard, WeatherDay, Weather
 pub use rank::{dedupe_and_rank, filter_max_age};
 pub use sanitize::{clean_summary, is_valid_article_url, sanitize_article, sanitize_articles, strip_tags};
 pub use excerpt::{enrich_thin_summaries, extract_excerpt_from_html, needs_excerpt, MIN_GOOD_EXCERPT};
+pub use quotes::{fetch_market_quotes, MarketQuotes, Quote};
 pub use image::{extract_image_from_html, first_img_src, is_plausible_image_url};
 
 use chrono::Duration;
 use std::path::Path;
 
-/// Watchman: drop dated stories older than this — never pad the tab with stale items.
-const WATCHMAN_MAX_AGE: Duration = Duration::days(7);
+/// Every news channel: drop dated stories older than this — never pad a tab with stale items.
+/// Undated stories are kept. (Weather uses its own dashboard path, not this function.)
+pub const NEWS_MAX_AGE: Duration = Duration::days(7);
 
 /// Load config, fetch a channel's feeds, dedupe/rank, optional keyword filter, optional cache.
 pub fn headlines_for_channel(
@@ -57,10 +60,8 @@ pub fn headlines_for_channel(
     let filtered = filter_by_keywords(cleaned, &channel.keywords);
     let mut ranked = dedupe_and_rank(filtered);
 
-    // Watchman: never pad with week-old+ stories just to fill the list.
-    if channel_id == "watchman" {
-        ranked = filter_max_age(ranked, WATCHMAN_MAX_AGE);
-    }
+    // All channels: never pad with week-old+ stories just to fill the list.
+    ranked = filter_max_age(ranked, NEWS_MAX_AGE);
 
     // Pull og:description / meta for thin blurbs AND og:image when MediaRSS was empty.
     // Applies to every channel (Top included). Pro Wrestling-quality prose is the blurb bar.

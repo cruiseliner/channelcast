@@ -18,6 +18,8 @@ pub enum Error {
     ChannelNotFound(String),
     #[error("channel {0} has no feeds configured (stub)")]
     StubChannel(String),
+    #[error("quotes: {0}")]
+    Other(String),
 }
 
 pub type Result<T> = std::result::Result<T, Error>;
