@@ -10,7 +10,7 @@ The screens below are the ChannelCast Android TV UI (the thing Adam sees when he
 
 ## Sheets
 
-Each compare sheet is 1920×1080, current on the left and proposed on the right. Full-size 1920×1080 screens are in `full/`. Render with `python3 src/render_lumen_match.py` (needs google-chrome).
+Each compare sheet is 1920×1080, current on the left and proposed on the right. These files are **v2** (larger type for TV viewing). Full-size 1920×1080 screens are in `full/`. Render with `python3 src/render_lumen_match.py` (needs google-chrome).
 
 | # | Sheet | Full-size | Current side | What changes |
 |---|---|---|---|---|
@@ -19,6 +19,38 @@ Each compare sheet is 1920×1080, current on the left and proposed on the right.
 | 3 | `03-article-reader-compare.png` | `full/article-*.png` | **Real** 1920×1080 TV screenshot (`proof/cc_reader_bbc.png`). The reader chrome still matches `ArticleActivity`. | Back still leaves the reader. Only the ChannelCast top bar is restyled (Lumen glass, focused Back as a white pill with the #9650FF glow). The article body is the publisher’s WebView page and is not redrawn. |
 
 Headline and weather copy on the renders is illustrative (Cape Canaveral sample weather, ZIP 32920) so both sides can be compared fairly. It is not a live pull. The graphicast picture is an honest placeholder, not a drawn map. Older ChannelCast TV shots in `proof/` were not used as the current main/Weather sides: they predate the Weather dashboard, Local, Space Coast, display-name-only channels, amber focus, and story summaries.
+
+
+## v2 type scale (27 Nov, after Adam asked for a larger font)
+
+The proposed (right-hand) side is v2. Hierarchy, glass, glow and 12 px edge room are unchanged. Headline list summaries are clamped to two lines so the larger type still fits without clipping. Weather graphicast description is omitted on the mockup so the title stays on screen. Current (left-hand) sides are unchanged.
+
+Sizes are CSS pixels on the 1920×1080 proposed screens:
+
+| Role | v1 | v2 |
+|---|---|---|
+| App name (ChannelCast) | 40 | 56 |
+| Screen title (Top Stories / Weather) | 40 | 52 |
+| Clock time | 40 | 48 |
+| Status line, clock date | 19 | 26 / 24 |
+| Section labels (CHANNELS, STORY, HOURLY, 3-DAY) | 17 | 22 |
+| Channel names, Refresh | 22 | 32 |
+| Headline title | 22 | 32 |
+| Headline source / time | 17 | 22 |
+| Headline summary | 19 | 26 |
+| Story title | 36 | 52 |
+| Story source / time | 19 | 26 |
+| Story body | 22 | 32 |
+| Open article | 22 | 30 |
+| Weather alert, location, wind | 19 | 26 |
+| Temperature | 72 | 88 |
+| Condition | 22 | 30 |
+| Hourly time | 17 | 22 |
+| Hourly and 3-day temperatures, day name | 22 | 28 |
+| 3-day condition | 19 | 24 |
+| Graphicast title | 22 | 28 |
+| Graphicast caption, source line | 17 | 22 |
+| Reader Back and bar title | 28 | 36 |
 
 ## What stays the same (function and navigation)
 

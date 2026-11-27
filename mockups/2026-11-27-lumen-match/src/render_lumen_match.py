@@ -410,25 +410,25 @@ html, body {{
   background: linear-gradient(180deg, rgba(20,18,32,0.97), rgba(12,11,17,0.97));
   border-right: 1px solid rgba(255,255,255,0.07);
   box-shadow: inset 0 1px 0 rgba(255,255,255,0.12);
-  padding: 36px 20px 24px 24px;
-  display: flex; flex-direction: column; gap: 14px;
+  padding: 28px 20px 20px 24px;
+  display: flex; flex-direction: column; gap: 8px;
 }}
-.brand {{ font-size: 40px; font-weight: 300; line-height: 1.1; }}
-.status {{ font-size: 19px; font-weight: 400; color: rgba(255,255,255,0.55); line-height: 1.3; }}
+.brand {{ font-size: 56px; font-weight: 300; line-height: 1.1; }}
+.status {{ font-size: 26px; font-weight: 400; color: rgba(255,255,255,0.55); line-height: 1.3; }}
 .section {{
-  font-size: 17px; font-weight: 500; letter-spacing: 0.16em;
-  color: rgba(255,255,255,0.34); text-transform: uppercase; margin: 8px 0 4px;
+  font-size: 22px; font-weight: 500; letter-spacing: 0.16em;
+  color: rgba(255,255,255,0.34); text-transform: uppercase; margin: 6px 0 2px;
 }}
 .ch-list {{ flex: 1; display: flex; flex-direction: column; gap: 2px; }}
 .ch {{
   position: relative;
   border-radius: 12px;
-  padding: 14px 20px;
-  font-size: 22px; font-weight: 400;
+  padding: 11px 18px;
+  font-size: 32px; font-weight: 400;
   color: rgba(255,255,255,0.72);
   line-height: 1.2;
 }}
-.ch .nm {{ position: relative; z-index: 1; text-transform: none; letter-spacing: 0; font-size: 22px; font-weight: 400; }}
+.ch .nm {{ position: relative; z-index: 1; text-transform: none; letter-spacing: 0; font-size: 32px; font-weight: 400; }}
 .focus-slot {{ position: relative; z-index: 3; }}
 .focus-slot .glow {{
   position: absolute; z-index: 0; pointer-events: none;
@@ -460,8 +460,8 @@ html, body {{
   position: relative;
   margin-top: 8px;
   border-radius: 12px;
-  padding: 14px 20px;
-  font-size: 22px; color: rgba(255,255,255,0.72);
+  padding: 12px 18px;
+  font-size: 32px; color: rgba(255,255,255,0.72);
   background: rgba(255,255,255,0.035);
   box-shadow: inset 0 0 0 1px rgba(255,255,255,0.07);
 }}
@@ -473,12 +473,13 @@ html, body {{
 }}
 .main-head {{
   display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 20px;
   padding: 4px 12px 0 12px;
 }}
-.col-title {{ font-size: 40px; font-weight: 300; line-height: 1.1; }}
-.clock {{ text-align: right; }}
-.clock .time {{ font-size: 40px; font-weight: 200; line-height: 1; }}
-.clock .date {{ font-size: 19px; color: rgba(255,255,255,0.55); margin-top: 4px; }}
+.col-title {{ font-size: 52px; font-weight: 300; line-height: 1.1; min-width: 0; }}
+.clock {{ text-align: right; flex-shrink: 0; }}
+.clock .time {{ font-size: 48px; font-weight: 200; line-height: 1; }}
+.clock .date {{ font-size: 24px; color: rgba(255,255,255,0.55); margin-top: 4px; }}
 .h-list {{ flex: 1; display: flex; flex-direction: column; gap: 8px; overflow: visible; padding: 20px 16px 16px; }}
 .focus-slot.scaled > .h {{
   box-shadow: 0 0 22px 5px rgba(150, 80, 255, 0.50);
@@ -486,7 +487,7 @@ html, body {{
 .h {{
   position: relative;
   border-radius: 12px;
-  padding: 16px 20px;
+  padding: 14px 20px;
   background: rgba(255,255,255,0.035);
   box-shadow: inset 0 0 0 1px rgba(255,255,255,0.07);
 }}
@@ -499,13 +500,13 @@ html, body {{
   box-shadow: none;
   z-index: 1;
 }}
-.h-title {{ font-size: 22px; font-weight: 400; color: #fff; line-height: 1.25; position: relative; z-index: 1; }}
+.h-title {{ font-size: 32px; font-weight: 400; color: #fff; line-height: 1.25; position: relative; z-index: 1; }}
 .h.selected .h-title {{ font-weight: 400; }}
-.h-meta {{ font-size: 17px; color: rgba(255,255,255,0.55); margin-top: 2px; position: relative; z-index: 1; }}
+.h-meta {{ font-size: 22px; color: rgba(255,255,255,0.55); margin-top: 2px; position: relative; z-index: 1; }}
 .h.focused .h-meta, .h.focused .h-sum {{ color: rgba(10,12,16,0.62); }}
 .h-sum {{
-  font-size: 19px; color: rgba(255,255,255,0.55); margin-top: 6px; line-height: 1.35;
-  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+  font-size: 26px; color: rgba(255,255,255,0.55); margin-top: 6px; line-height: 1.35;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
   position: relative; z-index: 1;
 }}
 .story {{
@@ -517,59 +518,59 @@ html, body {{
   display: flex; flex-direction: column; gap: 18px; overflow: hidden;
 }}
 .story-kicker {{
-  font-size: 17px; font-weight: 500; letter-spacing: 0.16em;
+  font-size: 22px; font-weight: 500; letter-spacing: 0.16em;
   color: rgba(255,255,255,0.34); text-transform: uppercase;
 }}
-.story-title {{ font-size: 36px; font-weight: 300; line-height: 1.2; }}
-.story-meta {{ font-size: 19px; color: rgba(255,255,255,0.55); }}
+.story-title {{ font-size: 52px; font-weight: 300; line-height: 1.2; }}
+.story-meta {{ font-size: 26px; color: rgba(255,255,255,0.55); }}
 .rule {{ height: 1px; background: rgba(255,255,255,0.07); }}
-.story-body {{ font-size: 22px; font-weight: 400; line-height: 1.45; color: rgba(255,255,255,0.86); }}
+.story-body {{ font-size: 32px; font-weight: 400; line-height: 1.45; color: rgba(255,255,255,0.86); }}
 .open {{
   position: relative;
   align-self: flex-start;
   margin-top: 8px;
   border-radius: 12px;
   padding: 14px 22px;
-  font-size: 22px;
+  font-size: 30px;
   color: rgba(255,255,255,0.86);
   box-shadow: inset 0 0 0 1px rgba(255,255,255,0.14);
   background: rgba(255,255,255,0.035);
 }}
 /* Weather proposed */
-.w-scroll {{ flex: 1; display: flex; flex-direction: column; gap: 16px; overflow: hidden; padding: 0 12px 8px; }}
+.w-scroll {{ flex: 1; display: flex; flex-direction: column; gap: 12px; overflow: hidden; padding: 0 12px 8px; }}
 .alerts {{ display: flex; gap: 12px; }}
 .alert {{
-  background: #FFB74D; color: #1A1208; font-size: 19px; font-weight: 500;
+  background: #FFB74D; color: #1A1208; font-size: 26px; font-weight: 500;
   border-radius: 12px; padding: 10px 16px;
 }}
 .gcard {{
   border-radius: 18px;
   background: linear-gradient(180deg, rgba(20,18,32,0.85), rgba(12,11,17,0.85));
   box-shadow: inset 0 0 0 1px rgba(255,255,255,0.07), inset 0 1px 0 rgba(255,255,255,0.12);
-  padding: 22px 28px;
+  padding: 16px 22px;
 }}
-.loc {{ font-size: 19px; font-weight: 400; letter-spacing: 0; color: rgba(255,255,255,0.55); text-transform: none; }}
+.loc {{ font-size: 26px; font-weight: 400; letter-spacing: 0; color: rgba(255,255,255,0.55); text-transform: none; }}
 .now-row {{ display: flex; align-items: center; gap: 20px; margin-top: 8px; }}
-.temp {{ font-size: 72px; font-weight: 200; letter-spacing: -0.03em; color: #fff; line-height: 1; }}
-.cond {{ font-size: 22px; font-weight: 400; color: #fff; }}
-.wind {{ font-size: 19px; color: rgba(255,255,255,0.55); margin-top: 2px; }}
+.temp {{ font-size: 88px; font-weight: 200; letter-spacing: -0.03em; color: #fff; line-height: 1; }}
+.cond {{ font-size: 30px; font-weight: 400; color: #fff; }}
+.wind {{ font-size: 26px; color: rgba(255,255,255,0.55); margin-top: 2px; }}
 .now-top {{ display: flex; align-items: center; justify-content: space-between; }}
-.label {{ font-size: 17px; font-weight: 500; letter-spacing: 0.16em; color: rgba(255,255,255,0.34); text-transform: uppercase; }}
+.label {{ font-size: 22px; font-weight: 500; letter-spacing: 0.16em; color: rgba(255,255,255,0.34); text-transform: uppercase; }}
 .hours {{ display: flex; gap: 4px; padding: 10px 0 0; }}
-.hour {{ width: 120px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px; }}
-.hour .t {{ font-size: 17px; color: rgba(255,255,255,0.55); }}
-.hour .deg {{ font-size: 22px; font-weight: 400; color: #fff; }}
-.day {{ display: flex; align-items: center; gap: 18px; padding: 6px 0; }}
-.day .name {{ width: 100px; font-size: 22px; color: #fff; flex-shrink: 0; }}
-.day .c {{ flex: 1; font-size: 19px; color: rgba(255,255,255,0.55); }}
-.day .hi {{ font-size: 22px; color: #fff; }}
-.day .lo {{ font-size: 22px; color: rgba(255,255,255,0.55); margin-left: 16px; }}
+.hour {{ width: 128px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px; }}
+.hour .t {{ font-size: 22px; color: rgba(255,255,255,0.55); }}
+.hour .deg {{ font-size: 28px; font-weight: 400; color: #fff; }}
+.day {{ display: flex; align-items: center; gap: 16px; padding: 4px 0; }}
+.day .name {{ width: 120px; font-size: 28px; color: #fff; flex-shrink: 0; }}
+.day .c {{ flex: 1; font-size: 24px; color: rgba(255,255,255,0.55); }}
+.day .hi {{ font-size: 28px; color: #fff; }}
+.day .lo {{ font-size: 28px; color: rgba(255,255,255,0.55); margin-left: 16px; }}
 .hazard-art {{
-  height: 110px; border-radius: 18px 18px 0 0;
+  height: 72px; border-radius: 18px 18px 0 0;
   background:
     repeating-linear-gradient(135deg, rgba(255,255,255,0.03) 0 12px, rgba(255,255,255,0.015) 12px 24px);
   display: flex; align-items: flex-end; padding: 16px 24px;
-  color: rgba(255,255,255,0.55); font-size: 17px;
+  color: rgba(255,255,255,0.55); font-size: 22px;
 }}
 .gcard.hazard {{ padding: 0; overflow: hidden; position: relative; }}
 .gcard.hazard.focused {{
@@ -577,10 +578,10 @@ html, body {{
   box-shadow: inset 0 0 0 3px #fff;
   z-index: 2;
 }}
-.hazard-copy {{ padding: 18px 24px 22px; }}
-.hazard-copy .ht {{ font-size: 22px; font-weight: 400; color: #fff; }}
-.hazard-copy .hd {{ font-size: 17px; color: rgba(255,255,255,0.55); margin-top: 6px; }}
-.src {{ font-size: 17px; color: rgba(255,255,255,0.34); padding: 4px 8px 0; }}
+.hazard-copy {{ padding: 12px 22px 14px; }}
+.hazard-copy .ht {{ font-size: 28px; font-weight: 400; color: #fff; }}
+.hazard-copy .hd {{ font-size: 22px; color: rgba(255,255,255,0.55); margin-top: 4px; display: none; }}
+.src {{ font-size: 22px; color: rgba(255,255,255,0.34); padding: 2px 8px 0; }}
 """
 
 
@@ -734,13 +735,13 @@ def proposed_article(src: Path, dest: Path) -> Path:
     out = Image.alpha_composite(out.convert("RGBA"), bar).convert("RGB")
     draw = ImageDraw.Draw(out, "RGBA")
 
-    font_light = ImageFont.truetype(OUTFIT, 28)
-    font_reg = ImageFont.truetype(OUTFIT, 28)
+    font_light = ImageFont.truetype(OUTFIT, 36)
+    font_reg = ImageFont.truetype(OUTFIT, 36)
     # Focused Back: white pill + glow + 1.05x
     back_text = "Back"
     # Measure
     tw = int(draw.textlength(back_text, font=font_reg))
-    pill_w, pill_h = tw + 48, 52
+    pill_w, pill_h = tw + 56, 64
     pill_x, pill_y = 28, (bar_h - pill_h) // 2
     # Glow behind pill
     glow = Image.open(ASSETS / "lumen_glow.png").convert("RGBA")
@@ -764,7 +765,7 @@ def proposed_article(src: Path, dest: Path) -> Path:
 
     # Title (from the screenshot's article)
     title = "Archdiocese of New York agrees to $800 million settlement over sexual abuse claims"
-    font_title = ImageFont.truetype(OUTFIT, 28)
+    font_title = ImageFont.truetype(OUTFIT, 36)
     # Truncate to fit
     max_w = 1920 - (sx + sw + 40) - 40
     shown = title
@@ -772,7 +773,7 @@ def proposed_article(src: Path, dest: Path) -> Path:
         shown = shown[:-1]
     if shown != title:
         shown = shown.rstrip() + "…"
-    draw.text((sx + sw + 28, (bar_h - 28) // 2 - 2), shown, font=font_title, fill=(255, 255, 255, 230))
+    draw.text((sx + sw + 28, (bar_h - 36) // 2 - 2), shown, font=font_title, fill=(255, 255, 255, 230))
 
     out_rgba.convert("RGB").save(dest)
     print(dest)
@@ -911,11 +912,11 @@ def main() -> None:
         current=cur_main,
         proposed=prop_main,
         now_label="NOW · RENDER OF CURRENT TV UI",
-        prop_label="PROPOSED · LUMEN MATCH (MOCKUP)",
+        prop_label="PROPOSED · LUMEN MATCH v2 (LARGER TYPE)",
         bullets=[
             "The left column, headline list, Story pane and Open article stay put. First OK still opens the story; a second OK, or Open article, still opens the reader.",
             "The channel list becomes a Lumen glass panel like the guide’s Groups menu. Focus is a white pill at 1.05× with the #9650FF glow; a selected row that is not focused is grey glass. The amber box and the thick colour bar go away.",
-            "Refresh stays at the bottom, now a glass row, not a coloured link. Lavender is not used on Refresh or Open article — in Lumen that colour is only for live/now. Type is Outfit, with a clock at the top right and 12 px of edge room for the focus zoom.",
+            "Refresh stays at the bottom, now a glass row. Type is larger for TV viewing — channels, headlines, the story pane and the clock — still Outfit, with 12 px of edge room for the focus zoom. Lavender is only for live/now.",
         ],
         crop=(600, 130, 540, 220),
         dest=OUT / "01-main-compare.png",
@@ -927,11 +928,11 @@ def main() -> None:
         current=cur_wx,
         proposed=prop_wx,
         now_label="NOW · RENDER OF CURRENT TV UI",
-        prop_label="PROPOSED · LUMEN MATCH (MOCKUP)",
+        prop_label="PROPOSED · LUMEN MATCH v2 (LARGER TYPE)",
         bullets=[
             "Weather still replaces the headline list. Now, Hourly, 3-day, a graphicast card and the NWS Melbourne line stay in the same order. Opening a graphicast still uses Open article.",
             "Cards become Lumen glass panels (18 px corners, hairline edge, no blur). The High Surf Advisory stays amber — that colour means a weather alert, not Lumen’s live/now lavender.",
-            "Focus on Weather matches the guide’s Groups panel: a white pill, 1.05× and the #9650FF glow. Figures on both sides are illustrative Cape Canaveral sample data; the graphicast picture is an honest placeholder, not a drawn map.",
+            "Focus on Weather matches the guide’s Groups panel: a white pill, 1.05× and the #9650FF glow. Type is the same larger TV scale as the main screen. Figures are illustrative Cape Canaveral sample data; the graphicast picture is an honest placeholder.",
         ],
         crop=(0, 200, 540, 220),
         dest=OUT / "02-weather-compare.png",
@@ -943,10 +944,10 @@ def main() -> None:
         current=cur_art,
         proposed=prop_art,
         now_label="NOW · REAL TV SCREENSHOT",
-        prop_label="PROPOSED · LUMEN MATCH (MOCKUP)",
+        prop_label="PROPOSED · LUMEN MATCH v2 (LARGER TYPE)",
         bullets=[
             "Back still sits in the top bar and still leaves the reader. The article itself is the publisher’s page in the WebView, so its type and layout do not change.",
-            "The slate Material bar becomes a Lumen glass bar. Focused Back is a white pill at 1.05× with the #9650FF glow, the same treatment as a focused Groups row.",
+            "The slate Material bar becomes a Lumen glass bar. Focused Back is a white pill at 1.05× with the #9650FF glow. Back and the bar title use the same larger TV type as the main screen.",
             "The current side is a real 1920×1080 TV screenshot (proof/cc_reader_bbc.png). The proposed side keeps that article body and only replaces the ChannelCast chrome. Many stories will still look like the publisher’s page unless they fall back to ChannelCast’s plain summary view.",
         ],
         crop=(0, 0, 540, 220),
