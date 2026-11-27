@@ -706,6 +706,168 @@ def proposed_weather_html() -> str:
 </body></html>"""
 
 
+# ---------------------------------------------------------------------------
+# Weather scrolled to graphicasts (02b)
+# ---------------------------------------------------------------------------
+
+SCROLLED_EXTRA_CSS = """
+.sample-badge {
+  position: absolute;
+  left: 16px; bottom: 16px;
+  background: rgba(0,0,0,0.78);
+  color: #F5F5F7;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.2;
+  padding: 8px 12px;
+  border-radius: 6px;
+  letter-spacing: 0.01em;
+}
+.app.scrolled .hazard-art {
+  height: auto;
+  padding: 0;
+  display: block;
+  position: relative;
+  overflow: hidden;
+  background: #111;
+}
+.app.scrolled .hazard-art img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  height: auto;
+  object-fit: cover;
+  object-position: left center;
+}
+.app.scrolled .hazard-copy .hd {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+"""
+
+CURRENT_SCROLLED_CSS = CURRENT_CSS + SCROLLED_EXTRA_CSS + """
+.app.scrolled .main { padding: 28px 40px; }
+.app.scrolled .hazard-art { border-radius: 32px 32px 0 0; }
+.app.scrolled .hazard-copy { padding: 16px 24px 18px; }
+.app.scrolled .card.hazard { position: relative; }
+.app.scrolled .card.hazard.focused::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 4px #FFC857;
+  pointer-events: none;
+}
+.app.scrolled .w-scroll { gap: 14px; }
+"""
+
+PROPOSED_SCROLLED_CSS = PROPOSED_CSS + SCROLLED_EXTRA_CSS + """
+.app.scrolled .main { padding: 16px 24px; }
+.app.scrolled .w-scroll { padding: 0 12px 0; overflow: visible; }
+.app.scrolled .hazard-art { border-radius: 18px 18px 0 0; }
+.app.scrolled .hazard-copy .hd { display: -webkit-box; margin-top: 4px; }
+.app.scrolled .gcard.hazard { position: relative; overflow: hidden; }
+.app.scrolled .gcard.hazard.focused {
+  transform: none;
+  box-shadow: none;
+  z-index: 2;
+}
+.app.scrolled .gcard.hazard.focused::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 3px #fff;
+  pointer-events: none;
+}
+.app.scrolled .hazard-slot {
+  position: relative;
+  z-index: 3;
+  border-radius: 18px;
+  box-shadow: 0 0 36px 12px rgba(150, 80, 255, 0.55);
+}
+.app.scrolled .hazard-slot > .gcard { position: relative; z-index: 1; }
+.app.scrolled .hazard-slot .glow {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  background: url("assets/lumen_glow.png") center / 100% 100% no-repeat;
+}
+"""
+
+RIP_TITLE = "Rip Current Risk"
+RIP_CAPTION = (
+    "There is a Moderate to High Risk of rip currents at the beaches of "
+    "Central Florida. Follow the guidance of lifeguards."
+)
+RIP_IMG = "assets/graphicast-rip-current.jpg"
+SAMPLE_BADGE = "Sample · NWS Melbourne graphicast, 27 Nov 2026"
+WX_STATUS = "Weather · 76° Partly cloudy"
+WX_SOURCE = "NWS Melbourne · ZIP 32920 · Sample, public graphicast 27 Nov 2026"
+
+
+def current_weather_scrolled_html() -> str:
+    # Weather stays selected; focus is on the graphicast card.
+    art = (
+        f'<div class="hazard-art">'
+        f'<img src="{RIP_IMG}" alt="Rip Current Risk, sample NWS Melbourne graphicast">'
+        f"</div>"
+    )
+    return f"""<!doctype html><html><head><meta charset="utf-8"><style>{CURRENT_SCROLLED_CSS}</style></head>
+<body><div class="app scrolled">
+{current_sidebar("Weather", None, WX_STATUS)}
+<div class="main">
+  <div class="col-title">Weather</div>
+  <div class="w-scroll">
+    <div class="card hazard focused">
+      {art}
+      <div class="hazard-copy">
+        <div class="ht">{RIP_TITLE}</div>
+        <div class="hd">{RIP_CAPTION}</div>
+      </div>
+    </div>
+    <div class="src">{WX_SOURCE}</div>
+  </div>
+</div>
+</div></body></html>"""
+
+
+def proposed_weather_scrolled_html() -> str:
+    art = (
+        f'<div class="hazard-art">'
+        f'<img src="{RIP_IMG}" alt="Rip Current Risk, sample NWS Melbourne graphicast">'
+        f"</div>"
+    )
+    card = f"""
+    <div class="gcard hazard focused">
+      {art}
+      <div class="hazard-copy">
+        <div class="ht">{RIP_TITLE}</div>
+        <div class="hd">{RIP_CAPTION}</div>
+      </div>
+    </div>"""
+    return f"""<!doctype html><html><head><meta charset="utf-8"><style>{PROPOSED_SCROLLED_CSS}</style></head>
+<body>
+<div class="amb"></div>
+<div class="app scrolled">
+{proposed_sidebar("Weather", None, WX_STATUS)}
+<div class="main">
+  <div class="main-head"><div class="col-title">Weather</div>{clock()}</div>
+  <div class="w-scroll">
+    <div class="hazard-slot">
+      <div class="glow" style="{glow_style()}"></div>
+      {card}
+    </div>
+    <div class="src">{WX_SOURCE}</div>
+  </div>
+</div>
+</div>
+</body></html>"""
+
+
+
 def proposed_article(src: Path, dest: Path) -> Path:
     """Keep the real article body; restyle only the ChannelCast top bar."""
     im = Image.open(src).convert("RGB")
@@ -794,6 +956,7 @@ def compare_sheet(
     bullets: list[str],
     crop: tuple[int, int, int, int],
     dest: Path,
+    crop_proposed: tuple[int, int, int, int] | None = None,
 ) -> Path:
     W, H = 1920, 1080
     sheet = Image.new("RGB", (W, H), (5, 5, 7))
@@ -854,10 +1017,10 @@ def compare_sheet(
             y += 26
         y += 10
 
-    cx, cy, cw, ch = crop
     crop_w, crop_h = 540, 220
 
-    def crop_panel(img, origin_x, label, color):
+    def crop_panel(img, origin_x, label, color, box):
+        cx, cy, cw, ch = box
         draw.text((origin_x, 656), label, font=f_lab_sm, fill=color)
         piece = img.crop((cx, cy, cx + cw, cy + ch))
         panel = Image.new("RGB", (crop_w, crop_h), (5, 5, 7))
@@ -869,8 +1032,8 @@ def compare_sheet(
             (origin_x, 680, origin_x + crop_w - 1, 680 + crop_h - 1), radius=10, outline=(255, 255, 255, 26)
         )
 
-    crop_panel(cur, 820, "DETAIL 1:1 · NOW", (180, 180, 180))
-    crop_panel(prop, 1372, "DETAIL 1:1 · PROPOSED", (201, 167, 255))
+    crop_panel(cur, 820, "DETAIL 1:1 · NOW", (180, 180, 180), crop)
+    crop_panel(prop, 1372, "DETAIL 1:1 · PROPOSED", (201, 167, 255), crop_proposed or crop)
 
     sheet.save(dest)
     print(dest)
@@ -890,11 +1053,15 @@ def main() -> None:
     prop_main_html = write(HERE / "main-proposed.html", proposed_main_html())
     cur_wx_html = write(HERE / "weather-current.html", current_weather_html())
     prop_wx_html = write(HERE / "weather-proposed.html", proposed_weather_html())
+    cur_wx_sc_html = write(HERE / "weather-current-scrolled.html", current_weather_scrolled_html())
+    prop_wx_sc_html = write(HERE / "weather-proposed-scrolled.html", proposed_weather_scrolled_html())
 
     cur_main = chrome_shot(cur_main_html, FULL / "main-current.png")
     prop_main = chrome_shot(prop_main_html, FULL / "main-proposed.png")
     cur_wx = chrome_shot(cur_wx_html, FULL / "weather-current.png")
     prop_wx = chrome_shot(prop_wx_html, FULL / "weather-proposed.png")
+    cur_wx_sc = chrome_shot(cur_wx_sc_html, FULL / "weather-scrolled-current.png")
+    prop_wx_sc = chrome_shot(prop_wx_sc_html, FULL / "weather-scrolled-proposed.png")
 
     # Article: real screenshot as current
     cur_art = FULL / "article-current.png"
@@ -936,6 +1103,23 @@ def main() -> None:
         ],
         crop=(0, 200, 540, 220),
         dest=OUT / "02-weather-compare.png",
+    )
+
+    compare_sheet(
+        title="ChannelCast: Weather, scrolled to graphicasts",
+        subtitle="same graphicast cards and Open article path · Lumen look only",
+        current=cur_wx_sc,
+        proposed=prop_wx_sc,
+        now_label="NOW · RENDER OF CURRENT TV UI",
+        prop_label="PROPOSED · LUMEN MATCH v2 (LARGER TYPE)",
+        bullets=[
+            "The view is scrolled so a graphicast card is fully on screen and focused. Weather stays selected in the channel list. Opening the card still uses Open article. Title, caption and the NWS Melbourne · ZIP 32920 source line are all visible.",
+            "The picture is a sample from the public NWS Melbourne graphicast (Rip Current Risk, fetched 27 Nov 2026), shown with the app’s left-anchored 16:10 cover-crop. It is labelled as a sample, not a live in-app screenshot.",
+            "Proposed focus is a 3 px white ring and the #9650FF glow. The 1.05× zoom is skipped on this tall card so the graphic, title, caption and source stay fully on screen. Type is the same larger TV scale as the other v2 sheets. Current focus is the amber ring.",
+        ],
+        crop=(648, 836, 540, 220),
+        dest=OUT / "02b-weather-scrolled-compare.png",
+        crop_proposed=(572, 840, 540, 220),
     )
 
     compare_sheet(
