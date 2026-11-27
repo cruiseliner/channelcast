@@ -1,5 +1,6 @@
 package com.cruiseliner.channelcast
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -8,20 +9,24 @@ import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
@@ -30,6 +35,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.zIndex
@@ -41,6 +47,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
@@ -53,7 +60,7 @@ import uniffi.channelcast_ffi.FfiWeatherTropical
 
 /**
  * Weather tab B2 stack for phone (and reusable pieces for TV):
- * Now → hourly → 3-day → left-anchored cover-crop MLB graphicast hazards → optional NHC tropical.
+ * Now → hourly → 3-day → full (uncropped) MLB graphicast hazards → optional NHC tropical.
  * Condition icons are live NWS icon PNGs (sun / cloud / rain glyphs), never placeholder dots.
  */
 @Composable
@@ -94,8 +101,26 @@ fun WeatherDashboardContent(
             }
         }
         dash != null -> {
+            BoxWithConstraints(Modifier.fillMaxSize()) {
+            // TV: cap image height so a focused card (image + title + caption) fits in the
+            // column and can be scrolled fully into view. Phone scrolls freely, no cap.
+            val maxImageHeight: Dp? = if (lumen) {
+                (maxHeight - 112.dp).coerceAtLeast(240.dp)
+            } else {
+                null
+            }
+            val listPadding = if (lumen) {
+                PaddingValues(
+                    start = contentPadding.calculateLeftPadding(androidx.compose.ui.unit.LayoutDirection.Ltr),
+                    end = contentPadding.calculateRightPadding(androidx.compose.ui.unit.LayoutDirection.Ltr),
+                    top = contentPadding.calculateTopPadding() + 8.dp,
+                    bottom = maxOf(contentPadding.calculateBottomPadding(), 24.dp),
+                )
+            } else {
+                contentPadding
+            }
             LazyColumn(
-                contentPadding = contentPadding,
+                contentPadding = listPadding,
                 verticalArrangement = Arrangement.spacedBy(if (phoneDensity) 12.dp else 16.dp),
                 modifier = Modifier.fillMaxSize(),
             ) {
@@ -121,6 +146,7 @@ fun WeatherDashboardContent(
                         muted = muted,
                         onClick = { onOpenUrl(g.linkUrl, g.title, g.description) },
                         lumen = lumen,
+                        maxImageHeight = maxImageHeight,
                     )
                 }
                 items(dash.tropical, key = { "t-" + it.articleUrl }) { t ->
@@ -132,6 +158,7 @@ fun WeatherDashboardContent(
                         onOpenGraphic = { onOpenUrl(t.imageUrl, t.title, t.summary) },
                         onOpenArticle = { onOpenUrl(t.articleUrl, t.articleTitle, t.summary) },
                         lumen = lumen,
+                        maxImageHeight = maxImageHeight,
                     )
                 }
                 item(key = "src") {
@@ -146,6 +173,7 @@ fun WeatherDashboardContent(
                         modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp),
                     )
                 }
+            }
             }
         }
         else -> {
@@ -445,6 +473,38 @@ private fun DayRow(day: FfiWeatherDay, onSurface: Color, muted: Color, lumen: Bo
     }
 }
 
+
+/**
+ * Full graphicast / outlook / tide image: never cropped.
+ * Width fills the card. Height follows the image's own aspect ratio, except on TV
+ * where [maxHeight] caps it so the whole card (image + title + caption) fits in the
+ * Weather column and can be scrolled fully into view. ContentScale.Fit letterboxes
+ * if the cap binds; the entire graphic stays visible.
+ */
+@Composable
+private fun GraphicastImage(
+    url: String,
+    title: String,
+    maxHeight: Dp?,
+) {
+    val modifier = if (maxHeight != null) {
+        Modifier
+            .fillMaxWidth()
+            .wrapContentHeight(Alignment.Top)
+            .heightIn(max = maxHeight)
+    } else {
+        Modifier.fillMaxWidth().wrapContentHeight(Alignment.Top)
+    }
+    AsyncImage(
+        model = url,
+        contentDescription = title,
+        contentScale = if (maxHeight != null) ContentScale.Fit else ContentScale.FillWidth,
+        alignment = Alignment.Center,
+        modifier = modifier,
+    )
+}
+
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun HazardGraphicCard(
     graphic: FfiWeatherGraphic,
@@ -453,19 +513,14 @@ private fun HazardGraphicCard(
     muted: Color,
     onClick: () -> Unit,
     lumen: Boolean = false,
+    maxImageHeight: Dp? = null,
 ) {
     val art = @Composable {
         Column {
-            // Fit B cover-crop, but anchor LEFT so MLB titles/labels stay visible
-            // (center-crop was eating the leading letters on wide graphicast PNGs).
-            AsyncImage(
-                model = graphic.imageUrl,
-                contentDescription = graphic.title,
-                contentScale = ContentScale.Crop,
-                alignment = Alignment.CenterStart,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .aspectRatio(16f / 10f),
+            GraphicastImage(
+                url = graphic.imageUrl,
+                title = graphic.title,
+                maxHeight = maxImageHeight,
             )
             Column(Modifier.padding(horizontal = if (lumen) 11.dp else 14.dp, vertical = if (lumen) 6.dp else 12.dp)) {
                 Text(
@@ -498,11 +553,16 @@ private fun HazardGraphicCard(
         // Tall card: 3 px white ring + glow, no 1.05× zoom so the graphic is not clipped.
         val interaction = remember { MutableInteractionSource() }
         val focused by interaction.collectIsFocusedAsState()
+        val bringIntoViewRequester = remember { BringIntoViewRequester() }
+        LaunchedEffect(focused) {
+            if (focused) bringIntoViewRequester.bringIntoView()
+        }
         val shape = RoundedCornerShape(Lumen.PanelRadius)
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(vertical = 8.dp, horizontal = 2.dp)
+                .bringIntoViewRequester(bringIntoViewRequester)
                 .zIndex(if (focused) 2f else 0f)
                 .lumenGlow(focused)
                 .clip(shape)
@@ -533,18 +593,15 @@ private fun TropicalCard(
     onOpenGraphic: () -> Unit,
     onOpenArticle: () -> Unit,
     lumen: Boolean = false,
+    maxImageHeight: Dp? = null,
 ) {
     val shape = RoundedCornerShape(if (lumen) Lumen.PanelRadius else 16.dp)
     val body = @Composable {
         Column {
-            AsyncImage(
-                model = tropical.imageUrl,
-                contentDescription = tropical.title,
-                contentScale = ContentScale.Crop,
-                alignment = Alignment.CenterStart,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .aspectRatio(16f / 10f),
+            GraphicastImage(
+                url = tropical.imageUrl,
+                title = tropical.title,
+                maxHeight = maxImageHeight,
             )
             Column(Modifier.padding(horizontal = if (lumen) 11.dp else 14.dp, vertical = if (lumen) 8.dp else 12.dp)) {
                 Text(

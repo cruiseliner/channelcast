@@ -54,7 +54,7 @@ pub struct WeatherDay {
     pub precip_pct: Option<i32>,
 }
 
-/// Official MLB graphicast (or similar) hazard graphic — use Cover crop in UI.
+/// Official MLB graphicast (or similar) hazard graphic — UI shows the full image (no crop).
 #[derive(Debug, Clone, PartialEq)]
 pub struct WeatherGraphic {
     pub title: String,
