@@ -1,0 +1,116 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face { font-family: Roboto; src: url("file:///usr/share/fonts/truetype/sand-box/google/Roboto/Roboto-VariableFont_wdth,wght.ttf"); font-weight: 100 900; font-style: normal; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  width: 1920px; height: 1080px; overflow: hidden;
+  background: #0E1014; color: #E8ECF4;
+  font-family: Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.app { display: flex; width: 1920px; height: 1080px; }
+.sidebar {
+  width: 608px; height: 1080px; background: #12141A;
+  padding: 32px; display: flex; flex-direction: column; gap: 16px; flex-shrink: 0;
+}
+.brand { font-size: 48px; font-weight: 400; line-height: 1.15; letter-spacing: 0; }
+.status { font-size: 24px; font-weight: 400; color: #9AA3B5; line-height: 1.3; max-height: 62px; overflow: hidden; }
+.hr { height: 1px; background: rgba(232,236,244,0.12); border: 0; }
+.ch-list { flex: 1; display: flex; flex-direction: column; gap: 4px; overflow: hidden; }
+.row {
+  display: flex; align-items: center; width: 100%;
+  border-radius: 16px; padding: 12px 16px;
+  position: relative;
+}
+.row.selected { background: #2A3344; }
+.row.h-selected { background: #1E2633; }
+.row.focused { box-shadow: inset 0 0 0 4px #FFC857; }
+.bar {
+  width: 8px; height: 48px; border-radius: 4px; margin-right: 20px; flex-shrink: 0;
+  background: transparent;
+}
+.bar.selected { background: #6B7C93; }
+.bar.focused { background: #FFC857; }
+.ch-name { font-size: 30px; font-weight: 400; color: #C5CDD8; line-height: 1.2; }
+.ch-name.selected { font-weight: 600; color: #F2F5FA; }
+.refresh { font-size: 28px; font-weight: 500; color: #E8ECF4; padding: 16px; align-self: flex-start; }
+.main {
+  flex: 1; min-width: 0; height: 1080px; padding: 40px;
+  display: flex; flex-direction: column; gap: 16px;
+}
+.col-title { font-size: 48px; font-weight: 400; line-height: 1.15; }
+.h-list { flex: 1; display: flex; flex-direction: column; gap: 12px; overflow: hidden; }
+.h-title { font-size: 32px; font-weight: 400; line-height: 1.25; color: #E8ECF4; }
+.h-title.sel { font-weight: 600; }
+.h-meta { font-size: 24px; color: #9AA3B5; margin-top: 2px; }
+.h-sum { font-size: 28px; color: #9AA3B5; margin-top: 8px; line-height: 1.35;
+         display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.story {
+  width: 800px; height: 1080px; background: #161A22; padding: 40px;
+  display: flex; flex-direction: column; gap: 24px; flex-shrink: 0; overflow: hidden;
+}
+.story-kicker { font-size: 28px; font-weight: 500; color: #E8ECF4; letter-spacing: 0.04em; }
+.story-title { font-size: 44px; font-weight: 400; line-height: 1.2; }
+.story-meta { font-size: 24px; color: #9AA3B5; }
+.story-body { font-size: 32px; font-weight: 400; line-height: 1.4; color: #E8ECF4; }
+.open { font-size: 32px; font-weight: 500; color: #E8ECF4; padding: 24px 0; }
+/* Weather */
+.w-scroll { flex: 1; display: flex; flex-direction: column; gap: 18px; overflow: hidden; }
+.alerts { display: flex; gap: 16px; }
+.alert {
+  background: #FFB74D; color: #1A1208; font-size: 24px; font-weight: 600;
+  border-radius: 40px; padding: 12px 24px;
+}
+.card { background: #1C1C1E; border-radius: 36px; padding: 22px 28px; }
+.card.hourly, .card.daily, .card.hazard { border-radius: 32px; }
+.loc { font-size: 28px; font-weight: 500; color: #9AB0D0; }
+.now-row { display: flex; align-items: center; gap: 24px; margin-top: 8px; }
+.temp { font-size: 72px; font-weight: 700; letter-spacing: -1px; color: #F5F5F7; line-height: 1; }
+.cond { font-size: 32px; font-weight: 600; color: #F5F5F7; }
+.wind { font-size: 24px; color: #8E8E93; margin-top: 2px; }
+.now-top { display: flex; align-items: center; justify-content: space-between; }
+.label { font-size: 28px; font-weight: 500; color: #8E8E93; }
+.hours { display: flex; gap: 8px; padding: 8px 0 0; }
+.hour { width: 128px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.hour .t { font-size: 22px; color: #8E8E93; }
+.hour .deg { font-size: 32px; font-weight: 600; color: #F5F5F7; }
+.day { display: flex; align-items: center; gap: 20px; padding: 4px 0; }
+.day .name { width: 112px; font-size: 32px; font-weight: 600; color: #F5F5F7; flex-shrink: 0; }
+.day .c { flex: 1; font-size: 28px; color: #8E8E93; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.day .hi { font-size: 32px; font-weight: 600; color: #F5F5F7; }
+.day .lo { font-size: 32px; color: #8E8E93; margin-left: 20px; }
+.hazard-art {
+  height: 100px; border-radius: 32px 32px 0 0;
+  background:
+    repeating-linear-gradient(135deg, #1a1a1c 0 12px, #161618 12px 24px);
+  display: flex; align-items: flex-end; padding: 20px 28px;
+  color: #8E8E93; font-size: 22px;
+}
+.card.hazard { padding: 0; overflow: hidden; }
+.hazard-copy { padding: 24px 28px 28px; }
+.hazard-copy .ht { font-size: 32px; font-weight: 600; color: #F5F5F7; }
+.hazard-copy .hd { font-size: 24px; color: #8E8E93; margin-top: 8px; }
+.src { font-size: 22px; color: #8E8E93; padding: 8px 8px 0; }
+</style></head>
+<body><div class="app">
+
+    <div class="sidebar">
+      <div class="brand">ChannelCast</div>
+      <div class="status">top · 24 headlines</div>
+      <div class="hr"></div>
+      <div class="ch-list"><div class="row selected"><div class="bar selected"></div><div class="ch-name selected">Top Stories</div></div><div class="row"><div class="bar"></div><div class="ch-name">Weather</div></div><div class="row"><div class="bar"></div><div class="ch-name">Local</div></div><div class="row"><div class="bar"></div><div class="ch-name">Space Coast</div></div><div class="row"><div class="bar"></div><div class="ch-name">Markets</div></div><div class="row"><div class="bar"></div><div class="ch-name">Tech</div></div><div class="row"><div class="bar"></div><div class="ch-name">Entertainment</div></div><div class="row"><div class="bar"></div><div class="ch-name">Pro Wrestling</div></div><div class="row"><div class="bar"></div><div class="ch-name">Watchman</div></div></div>
+      <div class="refresh">Refresh</div>
+    </div>
+    
+<div class="main">
+  <div class="col-title">Top Stories</div>
+  <div class="h-list"><div class="row h-selected focused"><div class="bar focused"></div><div><div class="h-title sel">NASA stacks Artemis hardware at Kennedy ahead of the next lunar test</div><div class="h-meta">Florida Today · 2026-11-25 11:20</div><div class="h-sum">Crews at Kennedy Space Center moved the core stage into position this week, a visible step toward the next uncrewed lunar test flight. Local roads and airspace notices follow the usual rollout pattern.</div></div></div><div class="row"><div class="bar"></div><div><div class="h-title">Trade tariffs cause whiplash at Port Milwaukee</div><div class="h-meta">NPR · 2026-11-26 16:40</div><div class="h-sum">Sacha Pfeiffer visits Port Milwaukee to see how shifting tariff rules have affected the flow of goods and the regional economy around the Great Lakes.</div></div></div><div class="row"><div class="bar"></div><div><div class="h-title">Who are the candidates in Brazil's presidential election?</div><div class="h-meta">BBC News · 2026-11-26 14:12</div><div class="h-sum">Voters are choosing between two very different tickets, as Americas correspondent Ione Wells reports from Rio de Janeiro.</div></div></div><div class="row"><div class="bar"></div><div><div class="h-title">Trump votes early and in person in Florida ahead of midterm elections</div><div class="h-meta">USA Today · 2026-11-25 18:05</div></div></div><div class="row"><div class="bar"></div><div><div class="h-title">Markets pause after a week of mixed signals from the Fed</div><div class="h-meta">CNBC · 2026-11-25 09:02</div><div class="h-sum">Major indexes ended a choppy week little changed as traders weighed the latest comments on the path of interest rates.</div></div></div></div>
+</div>
+<div class="story">
+  <div class="story-kicker">STORY</div>
+  <div class="story-title">NASA stacks Artemis hardware at Kennedy ahead of the next lunar test</div>
+  <div class="story-meta">Florida Today · 2026-11-25 11:20</div>
+  <div class="hr"></div>
+  <div class="story-body">Crews at Kennedy Space Center moved the core stage into position this week, a visible step toward the next uncrewed lunar test flight. Local roads and airspace notices follow the usual rollout pattern.</div>
+  <div class="open">Open article</div>
+</div>
+</div></body></html>

@@ -1,0 +1,207 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face { font-family: Roboto; src: url("file:///usr/share/fonts/truetype/sand-box/google/Roboto/Roboto-VariableFont_wdth,wght.ttf"); font-weight: 100 900; font-style: normal; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  width: 1920px; height: 1080px; overflow: hidden;
+  background: #0E1014; color: #E8ECF4;
+  font-family: Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.app { display: flex; width: 1920px; height: 1080px; }
+.sidebar {
+  width: 608px; height: 1080px; background: #12141A;
+  padding: 32px; display: flex; flex-direction: column; gap: 16px; flex-shrink: 0;
+}
+.brand { font-size: 48px; font-weight: 400; line-height: 1.15; letter-spacing: 0; }
+.status { font-size: 24px; font-weight: 400; color: #9AA3B5; line-height: 1.3; max-height: 62px; overflow: hidden; }
+.hr { height: 1px; background: rgba(232,236,244,0.12); border: 0; }
+.ch-list { flex: 1; display: flex; flex-direction: column; gap: 4px; overflow: hidden; }
+.row {
+  display: flex; align-items: center; width: 100%;
+  border-radius: 16px; padding: 12px 16px;
+  position: relative;
+}
+.row.selected { background: #2A3344; }
+.row.h-selected { background: #1E2633; }
+.row.focused { box-shadow: inset 0 0 0 4px #FFC857; }
+.bar {
+  width: 8px; height: 48px; border-radius: 4px; margin-right: 20px; flex-shrink: 0;
+  background: transparent;
+}
+.bar.selected { background: #6B7C93; }
+.bar.focused { background: #FFC857; }
+.ch-name { font-size: 30px; font-weight: 400; color: #C5CDD8; line-height: 1.2; }
+.ch-name.selected { font-weight: 600; color: #F2F5FA; }
+.refresh { font-size: 28px; font-weight: 500; color: #E8ECF4; padding: 16px; align-self: flex-start; }
+.main {
+  flex: 1; min-width: 0; height: 1080px; padding: 40px;
+  display: flex; flex-direction: column; gap: 16px;
+}
+.col-title { font-size: 48px; font-weight: 400; line-height: 1.15; }
+.h-list { flex: 1; display: flex; flex-direction: column; gap: 12px; overflow: hidden; }
+.h-title { font-size: 32px; font-weight: 400; line-height: 1.25; color: #E8ECF4; }
+.h-title.sel { font-weight: 600; }
+.h-meta { font-size: 24px; color: #9AA3B5; margin-top: 2px; }
+.h-sum { font-size: 28px; color: #9AA3B5; margin-top: 8px; line-height: 1.35;
+         display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.story {
+  width: 800px; height: 1080px; background: #161A22; padding: 40px;
+  display: flex; flex-direction: column; gap: 24px; flex-shrink: 0; overflow: hidden;
+}
+.story-kicker { font-size: 28px; font-weight: 500; color: #E8ECF4; letter-spacing: 0.04em; }
+.story-title { font-size: 44px; font-weight: 400; line-height: 1.2; }
+.story-meta { font-size: 24px; color: #9AA3B5; }
+.story-body { font-size: 32px; font-weight: 400; line-height: 1.4; color: #E8ECF4; }
+.open { font-size: 32px; font-weight: 500; color: #E8ECF4; padding: 24px 0; }
+/* Weather */
+.w-scroll { flex: 1; display: flex; flex-direction: column; gap: 18px; overflow: hidden; }
+.alerts { display: flex; gap: 16px; }
+.alert {
+  background: #FFB74D; color: #1A1208; font-size: 24px; font-weight: 600;
+  border-radius: 40px; padding: 12px 24px;
+}
+.card { background: #1C1C1E; border-radius: 36px; padding: 22px 28px; }
+.card.hourly, .card.daily, .card.hazard { border-radius: 32px; }
+.loc { font-size: 28px; font-weight: 500; color: #9AB0D0; }
+.now-row { display: flex; align-items: center; gap: 24px; margin-top: 8px; }
+.temp { font-size: 72px; font-weight: 700; letter-spacing: -1px; color: #F5F5F7; line-height: 1; }
+.cond { font-size: 32px; font-weight: 600; color: #F5F5F7; }
+.wind { font-size: 24px; color: #8E8E93; margin-top: 2px; }
+.now-top { display: flex; align-items: center; justify-content: space-between; }
+.label { font-size: 28px; font-weight: 500; color: #8E8E93; }
+.hours { display: flex; gap: 8px; padding: 8px 0 0; }
+.hour { width: 128px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.hour .t { font-size: 22px; color: #8E8E93; }
+.hour .deg { font-size: 32px; font-weight: 600; color: #F5F5F7; }
+.day { display: flex; align-items: center; gap: 20px; padding: 4px 0; }
+.day .name { width: 112px; font-size: 32px; font-weight: 600; color: #F5F5F7; flex-shrink: 0; }
+.day .c { flex: 1; font-size: 28px; color: #8E8E93; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.day .hi { font-size: 32px; font-weight: 600; color: #F5F5F7; }
+.day .lo { font-size: 32px; color: #8E8E93; margin-left: 20px; }
+.hazard-art {
+  height: 100px; border-radius: 32px 32px 0 0;
+  background:
+    repeating-linear-gradient(135deg, #1a1a1c 0 12px, #161618 12px 24px);
+  display: flex; align-items: flex-end; padding: 20px 28px;
+  color: #8E8E93; font-size: 22px;
+}
+.card.hazard { padding: 0; overflow: hidden; }
+.hazard-copy { padding: 24px 28px 28px; }
+.hazard-copy .ht { font-size: 32px; font-weight: 600; color: #F5F5F7; }
+.hazard-copy .hd { font-size: 24px; color: #8E8E93; margin-top: 8px; }
+.src { font-size: 22px; color: #8E8E93; padding: 8px 8px 0; }
+</style></head>
+<body><div class="app">
+
+    <div class="sidebar">
+      <div class="brand">ChannelCast</div>
+      <div class="status">Weather · 76° Partly cloudy</div>
+      <div class="hr"></div>
+      <div class="ch-list"><div class="row"><div class="bar"></div><div class="ch-name">Top Stories</div></div><div class="row selected focused"><div class="bar focused"></div><div class="ch-name selected">Weather</div></div><div class="row"><div class="bar"></div><div class="ch-name">Local</div></div><div class="row"><div class="bar"></div><div class="ch-name">Space Coast</div></div><div class="row"><div class="bar"></div><div class="ch-name">Markets</div></div><div class="row"><div class="bar"></div><div class="ch-name">Tech</div></div><div class="row"><div class="bar"></div><div class="ch-name">Entertainment</div></div><div class="row"><div class="bar"></div><div class="ch-name">Pro Wrestling</div></div><div class="row"><div class="bar"></div><div class="ch-name">Watchman</div></div></div>
+      <div class="refresh">Refresh</div>
+    </div>
+    
+<div class="main">
+  <div class="col-title">Weather</div>
+  <div class="w-scroll">
+    <div class="alerts"><div class="alert">High Surf Advisory</div></div>
+    <div class="card">
+      <div class="now-top">
+        <div>
+          <div class="loc">Cape Canaveral, FL</div>
+          <div class="now-row">
+            <div class="temp">76°</div>
+            <div>
+              <div class="cond">Partly cloudy</div>
+              <div class="wind">Wind E 8 mph · Humidity 62%</div>
+            </div>
+          </div>
+        </div>
+        <svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 24 24">
+        <circle cx="9.2" cy="8.4" r="3.2" fill="none" stroke="#FFC857" stroke-width="8.533333333333333"/>
+        <g stroke="#FFC857" stroke-width="8.533333333333333" stroke-linecap="round">
+          <path d="M9.2 3.4v1.5M4.4 8.4H2.9M5.2 4.4l1.1 1.1M13.2 4.4l-1.1 1.1"/>
+        </g>
+        <path d="M8 16.8h8.6a3.1 3.1 0 0 0-.2-6.2 4.1 4.1 0 0 0-7.6 1.3A3 3 0 0 0 8 16.8z"
+              fill="#1C1C1E" stroke="#FFC857" stroke-width="8.533333333333333" stroke-linejoin="round"/></svg>
+      </div>
+    </div>
+    <div class="card hourly">
+      <div class="label" style="padding:0 32px 0;margin-bottom:8px">Hourly</div>
+      <div class="hours" style="padding:0 24px 8px"><div class="hour"><div class="t">1 PM</div><svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24">
+        <circle cx="9.2" cy="8.4" r="3.2" fill="none" stroke="#FFC857" stroke-width="4.266666666666667"/>
+        <g stroke="#FFC857" stroke-width="4.266666666666667" stroke-linecap="round">
+          <path d="M9.2 3.4v1.5M4.4 8.4H2.9M5.2 4.4l1.1 1.1M13.2 4.4l-1.1 1.1"/>
+        </g>
+        <path d="M8 16.8h8.6a3.1 3.1 0 0 0-.2-6.2 4.1 4.1 0 0 0-7.6 1.3A3 3 0 0 0 8 16.8z"
+              fill="#1C1C1E" stroke="#FFC857" stroke-width="4.266666666666667" stroke-linejoin="round"/></svg><div class="deg">76°</div></div><div class="hour"><div class="t">2 PM</div><svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24">
+        <circle cx="9.2" cy="8.4" r="3.2" fill="none" stroke="#FFC857" stroke-width="4.266666666666667"/>
+        <g stroke="#FFC857" stroke-width="4.266666666666667" stroke-linecap="round">
+          <path d="M9.2 3.4v1.5M4.4 8.4H2.9M5.2 4.4l1.1 1.1M13.2 4.4l-1.1 1.1"/>
+        </g>
+        <path d="M8 16.8h8.6a3.1 3.1 0 0 0-.2-6.2 4.1 4.1 0 0 0-7.6 1.3A3 3 0 0 0 8 16.8z"
+              fill="#1C1C1E" stroke="#FFC857" stroke-width="4.266666666666667" stroke-linejoin="round"/></svg><div class="deg">77°</div></div><div class="hour"><div class="t">3 PM</div><svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24">
+        <circle cx="9.2" cy="8.4" r="3.2" fill="none" stroke="#FFC857" stroke-width="4.266666666666667"/>
+        <g stroke="#FFC857" stroke-width="4.266666666666667" stroke-linecap="round">
+          <path d="M9.2 3.4v1.5M4.4 8.4H2.9M5.2 4.4l1.1 1.1M13.2 4.4l-1.1 1.1"/>
+        </g>
+        <path d="M8 16.8h8.6a3.1 3.1 0 0 0-.2-6.2 4.1 4.1 0 0 0-7.6 1.3A3 3 0 0 0 8 16.8z"
+              fill="#1C1C1E" stroke="#FFC857" stroke-width="4.266666666666667" stroke-linejoin="round"/></svg><div class="deg">76°</div></div><div class="hour"><div class="t">4 PM</div><svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24">
+        <circle cx="9.2" cy="8.4" r="3.2" fill="none" stroke="#FFC857" stroke-width="4.266666666666667"/>
+        <g stroke="#FFC857" stroke-width="4.266666666666667" stroke-linecap="round">
+          <path d="M9.2 3.4v1.5M4.4 8.4H2.9M5.2 4.4l1.1 1.1M13.2 4.4l-1.1 1.1"/>
+        </g>
+        <path d="M8 16.8h8.6a3.1 3.1 0 0 0-.2-6.2 4.1 4.1 0 0 0-7.6 1.3A3 3 0 0 0 8 16.8z"
+              fill="#1C1C1E" stroke="#FFC857" stroke-width="4.266666666666667" stroke-linejoin="round"/></svg><div class="deg">74°</div></div><div class="hour"><div class="t">5 PM</div><svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="3.6" fill="none" stroke="#FFC857" stroke-width="4.266666666666667"/>
+        <g stroke="#FFC857" stroke-width="4.266666666666667" stroke-linecap="round">
+          <path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21"/>
+          <path d="M5.4 5.4l1.6 1.6M17 17l1.6 1.6M5.4 18.6l1.6-1.6M17 7l1.6-1.6"/>
+        </g></svg><div class="deg">72°</div></div><div class="hour"><div class="t">6 PM</div><svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="3.6" fill="none" stroke="#FFC857" stroke-width="4.266666666666667"/>
+        <g stroke="#FFC857" stroke-width="4.266666666666667" stroke-linecap="round">
+          <path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21"/>
+          <path d="M5.4 5.4l1.6 1.6M17 17l1.6 1.6M5.4 18.6l1.6-1.6M17 7l1.6-1.6"/>
+        </g></svg><div class="deg">70°</div></div><div class="hour"><div class="t">7 PM</div><svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="3.6" fill="none" stroke="#FFC857" stroke-width="4.266666666666667"/>
+        <g stroke="#FFC857" stroke-width="4.266666666666667" stroke-linecap="round">
+          <path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21"/>
+          <path d="M5.4 5.4l1.6 1.6M17 17l1.6 1.6M5.4 18.6l1.6-1.6M17 7l1.6-1.6"/>
+        </g></svg><div class="deg">68°</div></div><div class="hour"><div class="t">8 PM</div><svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="3.6" fill="none" stroke="#FFC857" stroke-width="4.266666666666667"/>
+        <g stroke="#FFC857" stroke-width="4.266666666666667" stroke-linecap="round">
+          <path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21"/>
+          <path d="M5.4 5.4l1.6 1.6M17 17l1.6 1.6M5.4 18.6l1.6-1.6M17 7l1.6-1.6"/>
+        </g></svg><div class="deg">67°</div></div></div>
+    </div>
+    <div class="card daily">
+      <div class="label" style="margin-bottom:16px">3-day</div>
+      <div class="day"><div class="name">Today</div><svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" viewBox="0 0 24 24">
+        <circle cx="9.2" cy="8.4" r="3.2" fill="none" stroke="#8E8E93" stroke-width="3.7333333333333334"/>
+        <g stroke="#8E8E93" stroke-width="3.7333333333333334" stroke-linecap="round">
+          <path d="M9.2 3.4v1.5M4.4 8.4H2.9M5.2 4.4l1.1 1.1M13.2 4.4l-1.1 1.1"/>
+        </g>
+        <path d="M8 16.8h8.6a3.1 3.1 0 0 0-.2-6.2 4.1 4.1 0 0 0-7.6 1.3A3 3 0 0 0 8 16.8z"
+              fill="#1C1C1E" stroke="#8E8E93" stroke-width="3.7333333333333334" stroke-linejoin="round"/></svg><div class="c">Partly cloudy</div><div class="hi">77°</div><div class="lo">64°</div></div><div class="day"><div class="name">Sat</div><svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="3.6" fill="none" stroke="#8E8E93" stroke-width="3.7333333333333334"/>
+        <g stroke="#8E8E93" stroke-width="3.7333333333333334" stroke-linecap="round">
+          <path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21"/>
+          <path d="M5.4 5.4l1.6 1.6M17 17l1.6 1.6M5.4 18.6l1.6-1.6M17 7l1.6-1.6"/>
+        </g></svg><div class="c">Mostly sunny</div><div class="hi">79°</div><div class="lo">65°</div></div><div class="day"><div class="name">Sun</div><svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" viewBox="0 0 24 24">
+        <path d="M8 14.2h8.6a3.1 3.1 0 0 0-.2-6.2 4.1 4.1 0 0 0-7.6 1.3A3 3 0 0 0 8 14.2z"
+              fill="none" stroke="#8E8E93" stroke-width="3.7333333333333334" stroke-linejoin="round"/>
+        <g stroke="#8E8E93" stroke-width="3.7333333333333334" stroke-linecap="round">
+          <path d="M10 16.6v2.4M13 16.6v3M16 16.6v2.4"/>
+        </g></svg><div class="c">Scattered showers</div><div class="hi">74°</div><div class="lo">63°</div></div>
+    </div>
+    <div class="card hazard">
+      <div class="hazard-art">NWS MLB graphicast — placeholder, not a live map</div>
+      <div class="hazard-copy">
+        <div class="ht">Coastal Hazards Outlook</div>
+        <div class="hd">Elevated rip current risk and high surf along Brevard beaches through Sunday evening.</div>
+      </div>
+    </div>
+    <div class="src">NWS Melbourne · ZIP 32920</div>
+  </div>
+</div>
+</div></body></html>
